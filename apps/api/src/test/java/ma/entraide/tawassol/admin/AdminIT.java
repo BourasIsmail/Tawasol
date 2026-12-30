@@ -16,7 +16,7 @@ class AdminIT extends IntegrationTestBase {
     @BeforeEach void fixture() throws Exception {
         String s = data.structure(data.delegation("AD"), null, "ADS");
         String pa = data.personnel(s, "Agent"), pr = data.personnel(s, "Rh");
-        adminId = data.user("adm", "admin", null, false); agentId = data.user("ag", "agent", pa, false); rhId = data.user("rh", "rh", pr, false);
+        adminId = data.user("adm", "admin", null, false); agentId = data.user("ag", "agent", pa, false); rhId = data.user("rh", "agent", pr, false);
         tAdmin = bearer("adm"); tAgent = bearer("ag"); tRh = bearer("rh");
     }
 
@@ -34,11 +34,12 @@ class AdminIT extends IntegrationTestBase {
 
     @Test void changerLeRoleEtLeProfil() throws Exception {
         JsonNode roles = get("/api/v1/admin/roles", tAdmin, 200);
-        String cellule = null;
-        for (JsonNode r : roles) if ("cellule_paie".equals(r.get("code").asText())) { cellule = r.get("id").asText(); assertTrue(r.get("permissions").toString().contains("mission.valider_paiement")); }
-        assertNotNull(cellule);
-        send(HttpMethod.PUT, "/api/v1/admin/utilisateurs/" + agentId, tAdmin, Map.of("roleId", cellule)).andExpect(status().isOk());
-        assertEquals("rh", jdbc.queryForObject("SELECT role FROM utilisateur WHERE id = ?", String.class, agentId), "le profil suit le rôle");
+        assertEquals(2, roles.size());
+        String admin = null;
+        for (JsonNode r : roles) if ("admin_technique".equals(r.get("code").asText())) admin = r.get("id").asText();
+        assertNotNull(admin);
+        send(HttpMethod.PUT, "/api/v1/admin/utilisateurs/" + agentId, tAdmin, Map.of("roleId", admin)).andExpect(status().isOk());
+        assertEquals("admin", jdbc.queryForObject("SELECT role FROM utilisateur WHERE id = ?", String.class, agentId), "le profil suit le rôle");
         send(HttpMethod.PUT, "/api/v1/admin/utilisateurs/" + agentId, tAdmin, Map.of("roleId", "inconnu")).andExpect(status().isUnprocessableEntity());
         assertTrue(jdbc.queryForObject("SELECT COUNT(*) FROM journal_audit WHERE action = 'ADMIN_COMPTE_MODIFIE'", Integer.class) >= 1);
     }
@@ -66,40 +67,10 @@ class AdminIT extends IntegrationTestBase {
         assertFalse(body.contains("avant") || body.contains("apres"));
     }
 
-    @Test void designationsDeResponsablesAlimententLaChaine() throws Exception {
-        String d = data.delegation("ADD");
-        String structure = data.structure(d, null, "ADDS");
-        String agent = data.personnel(structure, "Chaine"), resp = data.personnel(structure, "Resp");
-        String matResp = jdbc.queryForObject("SELECT matricule FROM personnel WHERE id = ?", String.class, resp);
-        send(HttpMethod.POST, "/api/v1/admin/perimetres", tAgent, Map.of("personnelId", matResp, "type", "structure", "cibleId", structure)).andExpect(status().isForbidden());
-        // création par matricule, refus des doublons et des cibles inconnues
-        send(HttpMethod.POST, "/api/v1/admin/perimetres", tAdmin, Map.of("personnelId", matResp, "type", "structure", "cibleId", structure)).andExpect(status().isCreated());
-        send(HttpMethod.POST, "/api/v1/admin/perimetres", tAdmin, Map.of("personnelId", matResp, "type", "structure", "cibleId", structure)).andExpect(status().isConflict());
-        send(HttpMethod.POST, "/api/v1/admin/perimetres", tAdmin, Map.of("personnelId", matResp, "type", "structure", "cibleId", "inconnue")).andExpect(status().isUnprocessableEntity());
-        send(HttpMethod.POST, "/api/v1/admin/perimetres", tAdmin, Map.of("personnelId", "ZZ", "type", "structure", "cibleId", structure)).andExpect(status().isUnprocessableEntity());
-        JsonNode l = get("/api/v1/admin/perimetres", tAdmin, 200);
-        assertEquals(1, l.size()); assertEquals("structure", l.get(0).get("type").asText());
-        // la désignation est effective tout de suite : la demande de l'agent a ce responsable
-        String uag = data.user("chaine", "agent", agent, false);
-        String t = bearer("chaine");
-        String dem = idOf(send(HttpMethod.POST, "/api/v1/demandes", t, Map.of("typeCode", "AUTRE", "objet", "x", "description", "y")).andExpect(status().isCreated()));
-        send(HttpMethod.POST, "/api/v1/demandes/" + dem + "/soumettre", t, null).andExpect(status().isOk());
-        assertEquals(resp, jdbc.queryForObject("SELECT responsable_personnel_id FROM demande WHERE id = ?", String.class, dem));
-        // clôture : plus de responsable pour les nouvelles demandes
-        send(HttpMethod.POST, "/api/v1/admin/perimetres/" + l.get(0).get("id").asText() + "/cloturer", tAdmin, null).andExpect(status().isOk());
-        assertEquals(0, get("/api/v1/admin/perimetres", tAdmin, 200).size());
-        String dem2 = idOf(send(HttpMethod.POST, "/api/v1/demandes", t, Map.of("typeCode", "AUTRE", "objet", "x2", "description", "y")).andExpect(status().isCreated()));
-        send(HttpMethod.POST, "/api/v1/demandes/" + dem2 + "/soumettre", t, null).andExpect(status().isOk());
-        assertNull(jdbc.queryForObject("SELECT responsable_personnel_id FROM demande WHERE id = ?", String.class, dem2));
-    }
-
     @Test void reinitialisationParEmailEtReferentielsEnLecture() throws Exception {
         send(HttpMethod.POST, "/api/v1/admin/utilisateurs/" + agentId + "/reinitialiser", tAdmin, null).andExpect(status().isAccepted());
         send(HttpMethod.POST, "/api/v1/admin/utilisateurs/" + agentId + "/reinitialiser", tAgent, null).andExpect(status().isForbidden());
         assertEquals(1, jdbc.queryForObject("SELECT doit_changer_mdp FROM utilisateur WHERE id = ?", Integer.class, agentId));
-        assertTrue(get("/api/v1/admin/referentiels/types-demande", tAdmin, 200).toString().contains("CONGE_ANNUEL"));
-        assertTrue(get("/api/v1/admin/referentiels/transports", tAdmin, 200).toString().contains("voiture_privee"));
-        get("/api/v1/admin/referentiels/inconnu", tAdmin, 404);
         JsonNode p = get("/api/v1/admin/parametres", tAdmin, 200);
         assertTrue(p.toString().contains("conge.annuel.droit_jours") && p.toString().contains("non_valide"));
         get("/api/v1/admin/parametres", tRh, 403);

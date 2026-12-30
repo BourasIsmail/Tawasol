@@ -24,7 +24,7 @@ import ma.entraide.tawassol.imports.ImportSpec.Champ;
 import ma.entraide.tawassol.imports.SheetReader.Feuille;
 import ma.entraide.tawassol.imports.SheetReader.Reglages;
 import ma.entraide.tawassol.param.NumeroService;
-import ma.entraide.tawassol.rh.PersonnelRhService;
+import ma.entraide.tawassol.admin.PersonnelAdminService;
 import ma.entraide.tawassol.security.AuthenticatedUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -55,13 +55,13 @@ public class ImportService {
     private static final int MAX_ANOMALIES_RETOURNEES = 500;
 
     private final JdbcTemplate jdbc;
-    private final PersonnelRhService personnelRh;
+    private final PersonnelAdminService personnelRh;
     private final NumeroService numeros;
     private final AuditService audit;
     private final ObjectMapper json;
     private final Clock clock;
 
-    public ImportService(JdbcTemplate jdbc, PersonnelRhService personnelRh, NumeroService numeros, AuditService audit, ObjectMapper json, Clock clock) {
+    public ImportService(JdbcTemplate jdbc, PersonnelAdminService personnelRh, NumeroService numeros, AuditService audit, ObjectMapper json, Clock clock) {
         this.jdbc = jdbc; this.personnelRh = personnelRh; this.numeros = numeros; this.audit = audit; this.json = json; this.clock = clock;
     }
 
@@ -260,7 +260,7 @@ public class ImportService {
 
     private void ecrirePersonnel(AuthenticatedUser actor, Map<String, Object> v, LocalDateTime now) {
         String matricule = String.valueOf(v.get("matricule"));
-        PersonnelRhService.Input in = new PersonnelRhService.Input(matricule, s(v, "nom_fr"), s(v, "prenom_fr"), s(v, "nom_ar"), s(v, "prenom_ar"), (String) v.get("structureId"), (String) v.get("gradeId"),
+        PersonnelAdminService.Input in = new PersonnelAdminService.Input(matricule, s(v, "nom_fr"), s(v, "prenom_fr"), s(v, "nom_ar"), s(v, "prenom_ar"), (String) v.get("structureId"), (String) v.get("gradeId"),
                 (LocalDate) v.get("date_recrutement"), s(v, "email"), s(v, "telephone"), s(v, "cin"), s(v, "sexe"), s(v, "situation_familiale"), (LocalDate) v.get("date_naissance"), null,
                 s(v, "echelon"), (Integer) v.get("echelle"), (LocalDate) v.get("date_echelon"), (LocalDate) v.get("date_echelle"), "Import", null);
         var existing = personnelRh.idByMatricule(matricule);

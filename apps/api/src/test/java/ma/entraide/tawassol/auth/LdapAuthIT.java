@@ -97,4 +97,27 @@ class LdapAuthIT extends IntegrationTestBase {
         assertFalse(csv.toLowerCase().contains("secret"), "aucun mot de passe dans l'export");
         send(HttpMethod.GET, "/api/v1/admin/ldap/rapprochement.csv", null, null).andExpect(status().isUnauthorized());
     }
+
+    @Test void purgeDesComptesHorsAd_simulationPuisConfirmation() throws Exception {
+        String s = data.structure(data.delegation("LP"), null, "LPS");
+        String p = data.personnel(s, "HorsAd");
+        data.user("horsad", "agent", p, false);
+        data.user("adm2", "admin", null, false); data.user("agloc", "agent", data.personnel(s, "AgLoc"), false);
+        jdbc.update("UPDATE utilisateur SET auth_locale = 1 WHERE login IN ('adm2','agloc')");
+        String t = bearer("adm2");
+        com.fasterxml.jackson.databind.JsonNode sim = json.readTree(send(HttpMethod.GET, "/api/v1/admin/ldap/purge/simulation", t, null).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(1, sim.get("aSupprimer").size());
+        assertEquals("horsad", sim.get("aSupprimer").get(0).get("login").asText());
+        String proteges = sim.get("proteges").toString();
+        assertTrue(proteges.contains("secours") && proteges.contains("adm2") && proteges.contains("agloc"), proteges);
+        assertFalse(sim.get("aSupprimer").toString().contains("ldap001"), "un compte présent dans l'AD n'est jamais supprimé");
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM utilisateur WHERE login = 'horsad'", Integer.class), "la simulation ne supprime rien");
+        send(HttpMethod.POST, "/api/v1/admin/ldap/purge", t, Map.of("jeton", "faux")).andExpect(status().isConflict());
+        send(HttpMethod.POST, "/api/v1/admin/ldap/purge", bearer("agloc"), Map.of("jeton", sim.get("jeton").asText())).andExpect(status().isForbidden());
+        send(HttpMethod.POST, "/api/v1/admin/ldap/purge", t, Map.of("jeton", sim.get("jeton").asText())).andExpect(status().isOk());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM utilisateur WHERE login = 'horsad'", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM personnel WHERE id = ?", Integer.class, p), "la fiche de l'agent est conservée");
+        assertEquals(5, jdbc.queryForObject("SELECT COUNT(*) FROM utilisateur WHERE login IN ('ldap001','secours','admin','adm2','agloc')", Integer.class));
+        assertTrue(jdbc.queryForObject("SELECT COUNT(*) FROM journal_audit WHERE action = 'COMPTES_HORS_AD_SUPPRIMES'", Integer.class) >= 1);
+    }
 }

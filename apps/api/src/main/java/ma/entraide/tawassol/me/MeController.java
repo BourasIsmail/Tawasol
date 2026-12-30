@@ -11,16 +11,14 @@ import java.util.List;
 import java.util.Map;
 import ma.entraide.tawassol.audit.AuditService;
 import ma.entraide.tawassol.common.ApiException;
-import ma.entraide.tawassol.demande.SoldeCongeService;
 import ma.entraide.tawassol.notification.NotificationService;
-import ma.entraide.tawassol.reclamation.ReclamationController;
 import ma.entraide.tawassol.security.AuthenticatedUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-/** Espace personnel de l'agent : confirmation de fiche, signalement d'erreur, note annuelle, tableau de bord. */
+/** Espace personnel de l'agent : confirmation de fiche, note annuelle, tableau de bord. */
 @RestController
 @RequestMapping("/api/v1/me")
 public class MeController {
@@ -29,13 +27,11 @@ public class MeController {
 
     private final JdbcTemplate jdbc;
     private final AuditService audit;
-    private final ReclamationController reclamations;
-    private final SoldeCongeService soldes;
     private final NotificationService notifs;
     private final Clock clock;
 
-    public MeController(JdbcTemplate jdbc, AuditService audit, ReclamationController reclamations, SoldeCongeService soldes, NotificationService notifs, Clock clock) {
-        this.jdbc = jdbc; this.audit = audit; this.reclamations = reclamations; this.soldes = soldes; this.notifs = notifs; this.clock = clock;
+    public MeController(JdbcTemplate jdbc, AuditService audit, NotificationService notifs, Clock clock) {
+        this.jdbc = jdbc; this.audit = audit; this.notifs = notifs; this.clock = clock;
     }
 
     /** « Tout est correct » : la confirmation est horodatée dans le journal d'audit. */
@@ -44,15 +40,6 @@ public class MeController {
         pid(u);
         audit.record(u.userId(), "FICHE_CONFIRMEE", "personnel", u.personnelId(), null, null);
         return Map.of("confirmeLe", LocalDateTime.now(clock));
-    }
-
-    /** « Signaler une erreur » : crée une réclamation de type correction de données (droit de rectification, loi 09-08). */
-    @PostMapping("/fiche/signaler-erreur")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> signaler(@AuthenticationPrincipal AuthenticatedUser u, @Valid @RequestBody ErreurFiche req) {
-        pid(u);
-        String id = reclamations.insert(u, "correction_donnees", req.champ(), req.valeurProposee(), "Correction de données : " + req.champ(), req.description());
-        return Map.of("reclamationId", id);
     }
 
     @GetMapping("/notes")
@@ -71,11 +58,7 @@ public class MeController {
     @GetMapping("/tableau-de-bord")
     public Map<String, Object> tableauDeBord(@AuthenticationPrincipal AuthenticatedUser u) {
         String pid = pid(u);
-        LocalDate today = LocalDate.now(clock);
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("soldeConges", soldes.get(pid, today.getYear(), null));
-        out.put("soldeAnneePrecedente", soldes.get(pid, today.getYear() - 1, null));
-        out.put("demandesEnCours", jdbc.queryForObject("SELECT COUNT(*) FROM demande WHERE personnel_id = ? AND statut IN ('soumise','validee_responsable')", Integer.class, pid));
         out.put("notificationsNonLues", notifs.nonLues(u.userId()));
         out.put("dernierBulletin", jdbc.queryForList("SELECT annee, mois FROM salaire WHERE personnel_id = ? AND statut = 'publie' ORDER BY annee DESC, mois DESC LIMIT 1", pid).stream().findFirst().orElse(null));
         out.put("derniereNote", jdbc.queryForList("SELECT CAST(annee AS UNSIGNED) AS annee, note, appreciation FROM note_annuelle WHERE personnel_id = ? AND statut = 'publiee' ORDER BY annee DESC LIMIT 1", pid).stream().findFirst().orElse(null));

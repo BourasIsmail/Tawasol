@@ -10,15 +10,15 @@ import org.springframework.http.HttpMethod;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Création de comptes : admin (tous profils) et RH (agent et responsable seulement). */
+/** Création de comptes par l'administrateur. */
 class ComptesIT extends IntegrationTestBase {
-    String tAdmin, tRh, tAgent, structure;
+    String tAdmin, tAgent, structure;
 
     @BeforeEach void fixture() throws Exception {
         structure = data.structure(data.delegation("CP"), null, "CPS");
-        String pr = data.personnel(structure, "RhCpt"), pa = data.personnel(structure, "AgCpt");
-        data.user("adm", "admin", null, false); data.user("rh", "rh", pr, false); data.user("ag", "agent", pa, false);
-        tAdmin = bearer("adm"); tRh = bearer("rh"); tAgent = bearer("ag");
+        String pa = data.personnel(structure, "AgCpt");
+        data.user("adm", "admin", null, false); data.user("ag", "agent", pa, false);
+        tAdmin = bearer("adm"); tAgent = bearer("ag");
     }
 
     String role(String code) { return jdbc.queryForObject("SELECT id FROM role WHERE code = ?", String.class, code); }
@@ -61,23 +61,13 @@ class ComptesIT extends IntegrationTestBase {
         post("/api/v1/admin/utilisateurs", tAgent, Map.of("personnelId", q, "roleId", role("agent_standard")), 403);
     }
 
-    @Test void laRhNeCreePasDeCompteRhNiAdmin() throws Exception {
-        String p = data.personnel(structure, "ParRh");
-        post("/api/v1/rh/comptes", tRh, Map.of("personnelId", p, "roleId", role("rh_generaliste")), 403);
-        post("/api/v1/rh/comptes", tRh, Map.of("personnelId", p, "roleId", role("responsable_standard")), 201);
-        assertEquals("responsable", jdbc.queryForObject("SELECT role FROM utilisateur WHERE personnel_id = ?", String.class, p));
-        post("/api/v1/rh/comptes", tAgent, Map.of("personnelId", p, "roleId", role("agent_standard")), 403);
-        JsonNode roles = json.readTree(send(HttpMethod.GET, "/api/v1/rh/comptes/roles", tRh, null).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        for (JsonNode r : roles) assertTrue(r.get("profil").asText().matches("agent|responsable"));
-    }
-
     @Test void candidatsSansCompte() throws Exception {
         String p = data.personnel(structure, "Cherche");
         JsonNode l = json.readTree(send(HttpMethod.GET, "/api/v1/admin/utilisateurs/candidats?q=Cherche", tAdmin, null).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         assertEquals(1, l.size());
         assertEquals(p, l.get(0).get("id").asText());
         assertFalse(l.get(0).has("salaire"));
-        post("/api/v1/rh/comptes", tRh, Map.of("personnelId", p, "roleId", role("agent_standard")), 201);
-        assertEquals(0, json.readTree(send(HttpMethod.GET, "/api/v1/rh/comptes/candidats?q=Cherche", tRh, null).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).size());
+        post("/api/v1/admin/utilisateurs", tAdmin, Map.of("personnelId", p, "roleId", role("agent_standard")), 201);
+        assertEquals(0, json.readTree(send(HttpMethod.GET, "/api/v1/admin/utilisateurs/candidats?q=Cherche", tAdmin, null).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).size());
     }
 }

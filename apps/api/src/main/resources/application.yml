@@ -65,6 +65,13 @@ tawassol:
     user-filter: ${LDAP_USER_FILTER:(&(objectClass=user)(|(sAMAccountName={0})(userPrincipalName={0})(mail={0})(description={0})))}
     matricule-attribute: ${LDAP_MATRICULE_ATTRIBUTE:description}
     timeout: 5s
+  # API interne de Suivi RH (lecture seule). Jeton OU secret HMAC : uniquement par l'environnement, jamais dans le dépôt.
+  suivirh:
+    base-url: ${SUIVIRH_BASE_URL:}
+    token: ${SUIVIRH_TOKEN:}
+    secret: ${SUIVIRH_SECRET:}
+    cache-ttl: ${SUIVIRH_CACHE_TTL:5m}
+    timeout: 8s
   hierarchy-cache-ttl: 20s
   web-url: ${WEB_URL:http://localhost:3000}
   storage:

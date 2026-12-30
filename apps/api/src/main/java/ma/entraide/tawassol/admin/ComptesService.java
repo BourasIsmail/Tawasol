@@ -55,8 +55,6 @@ public class ComptesService {
         List<Map<String, Object>> r = jdbc.queryForList("SELECT profil, est_actif FROM role WHERE id = ?", c.roleId());
         if (r.isEmpty() || !Boolean.TRUE.equals(bool(r.get(0).get("est_actif")))) throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "ROLE_INCONNU", "Rôle inconnu ou inactif");
         String profil = String.valueOf(r.get(0).get("profil"));
-        if (!parAdmin && !List.of("agent", "responsable").contains(profil))
-            throw new ApiException(HttpStatus.FORBIDDEN, "PROFIL_INTERDIT", "La RH ne peut créer que des comptes agent ou responsable");
         String personnelId = c.personnelId() == null || c.personnelId().isBlank() ? null : c.personnelId();
         if (personnelId == null && !"admin".equals(profil)) throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "PERSONNEL_OBLIGATOIRE", "Un agent doit être rattaché au compte");
         String matricule = null;

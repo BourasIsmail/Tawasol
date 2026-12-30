@@ -28,8 +28,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 /** Imports Excel/CSV : réservé à la RH. */
 @RestController
-@RequestMapping("/api/v1/rh/imports")
-@PreAuthorize("hasRole('RH')")
+@RequestMapping("/api/v1/admin/imports")
+@PreAuthorize("hasRole('ADMIN')")
 public class ImportController {
     private final ImportService service;
     private final JdbcTemplate jdbc;

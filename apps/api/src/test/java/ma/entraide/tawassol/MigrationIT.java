@@ -55,16 +55,10 @@ class MigrationIT extends IntegrationTestBase {
         assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM bareme_repas", Integer.class));
     }
 
-    @Test void separationDesTachesDansLesPermissions() {
-        java.util.function.BiFunction<String, String, Boolean> a = (role, perm) -> jdbc.queryForObject("SELECT COUNT(*) FROM role_permission rp JOIN role r ON r.id = rp.role_id JOIN permission p ON p.id = rp.permission_id WHERE r.code = ? AND p.code = ?", Integer.class, role, perm) > 0;
-        assertTrue(a.apply("cellule_deplacements", "mission.valider"));
-        assertFalse(a.apply("cellule_deplacements", "mission.valider_paiement"), "la cellule des déplacements ne valide pas le paiement");
-        assertTrue(a.apply("cellule_paie", "mission.valider_paiement"));
-        assertFalse(a.apply("cellule_paie", "mission.corriger"), "la cellule de paie n'édite pas les missions");
-        assertFalse(a.apply("responsable_standard", "mission.valider"));
-        assertFalse(a.apply("gestionnaire_perimetre", "mission.valider_niveau1"), "qui saisit ne valide pas");
-        assertFalse(a.apply("admin_technique", "mission.etats"), "l'admin technique n'accède à aucun montant nominatif");
-        assertEquals(8, jdbc.queryForObject("SELECT COUNT(*) FROM role", Integer.class));
+    @Test void deuxRolesSeulement() {
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM role", Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM role WHERE code NOT IN ('agent_standard','admin_technique')", Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM utilisateur WHERE role NOT IN ('agent','admin')", Integer.class));
     }
 
     @Test void uneMissionPeutNAvoirPasDeDateDeRetour_etLesStatutsOntLeNouveauCircuit() {

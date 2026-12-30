@@ -28,21 +28,8 @@ class MeIT extends IntegrationTestBase {
         send(HttpMethod.GET, "/api/v1/me/tableau-de-bord", tb, null).andExpect(status().isOk()).andExpect(jsonPath("$.ficheConfirmeeLe").doesNotExist());
     }
 
-    @Test void signalerUneErreurCreeUneReclamationDeCorrection() throws Exception {
-        String id = json.readTree(send(HttpMethod.POST, "/api/v1/me/fiche/signaler-erreur", ta, Map.of("champ", "echelon", "valeurProposee", "6", "description", "Mon échelon n'est pas à jour"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("reclamationId").asText();
-        send(HttpMethod.GET, "/api/v1/reclamations/" + id, ta, null).andExpect(jsonPath("$.typeReclamation").value("correction_donnees")).andExpect(jsonPath("$.statut").value("nouvelle")).andExpect(jsonPath("$.champConcerne").value("echelon"));
-        send(HttpMethod.GET, "/api/v1/reclamations/" + id, tb, null).andExpect(status().isNotFound());
-        send(HttpMethod.GET, "/api/v1/reclamations", tb, null).andExpect(jsonPath("$.length()").value(0));
-    }
-
-    @Test void reclamationGenerale() throws Exception {
-        send(HttpMethod.POST, "/api/v1/reclamations", ta, Map.of("objet", "Bulletin de septembre", "description", "Il manque un rappel")).andExpect(status().isCreated()).andExpect(jsonPath("$.typeReclamation").value("generale"));
-        send(HttpMethod.POST, "/api/v1/reclamations", ta, Map.of("objet", "", "description", "x")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
-    }
-
     @Test void notificationsPersonnelles() throws Exception {
-        send(HttpMethod.POST, "/api/v1/me/fiche/signaler-erreur", ta, Map.of("champ", "grade", "description", "x")).andExpect(status().isCreated());
+        jdbc.update("INSERT INTO notification (id, utilisateur_id, type, titre, message, cree_le) SELECT UUID(), id, 'TEST', 't', 'm', NOW() FROM utilisateur WHERE login = 'ma'");
         String nid = json.readTree(send(HttpMethod.GET, "/api/v1/notifications", ta, null).andExpect(jsonPath("$.nonLues").value(1)).andReturn().getResponse().getContentAsString()).get("items").get(0).get("id").asText();
         send(HttpMethod.GET, "/api/v1/notifications", tb, null).andExpect(jsonPath("$.items.length()").value(0));
         send(HttpMethod.POST, "/api/v1/notifications/" + nid + "/lu", tb, null).andExpect(status().isNotFound());
@@ -61,6 +48,6 @@ class MeIT extends IntegrationTestBase {
     }
 
     @Test void tableauDeBord() throws Exception {
-        send(HttpMethod.GET, "/api/v1/me/tableau-de-bord", ta, null).andExpect(status().isOk()).andExpect(jsonPath("$.soldeConges.disponible").exists()).andExpect(jsonPath("$.demandesEnCours").value(0));
+        send(HttpMethod.GET, "/api/v1/me/tableau-de-bord", ta, null).andExpect(status().isOk());
     }
 }

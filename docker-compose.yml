@@ -54,6 +54,9 @@ services:
       LDAP_BIND_PASSWORD: ${LDAP_BIND_PASSWORD:-}
       LDAP_USER_FILTER: ${LDAP_USER_FILTER:-(&(objectClass=user)(|(sAMAccountName={0})(userPrincipalName={0})(mail={0})(description={0})))}
       LDAP_MATRICULE_ATTRIBUTE: ${LDAP_MATRICULE_ATTRIBUTE:-description}
+      SUIVIRH_BASE_URL: ${SUIVIRH_BASE_URL:-http://172.16.20.233:8002/api/internal/v1}
+      SUIVIRH_TOKEN: ${SUIVIRH_TOKEN:-}
+      SUIVIRH_SECRET: ${SUIVIRH_SECRET:-}
       TZ: UTC
     # Résolution des contrôleurs de domaine par les DNS de l'AD
     dns:
