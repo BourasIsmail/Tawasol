@@ -42,6 +42,45 @@ public class SuiviRhService {
         return Map.of("elements", l);
     }
 
+    /** Un congé annuel : le code Suivi RH contient « annuel » (ex. conge_administratif_annuel). Les permissions, maladies, etc. n'entament pas le solde. */
+    @SuppressWarnings("unchecked")
+    private static boolean annuel(Map<String, Object> conge) {
+        Object t = conge.get("type");
+        if (!(t instanceof Map<?, ?> m)) return false;
+        String code = String.valueOf(m.get("code")).toLowerCase();
+        return code.contains("annuel") || code.contains("annual");
+    }
+
+    /**
+     * Jours de congé annuel restants de l'année en cours = droit + report − jours pris.
+     * Le droit et le report viennent de solde_conge (sinon du droit par défaut paramétré) ; les jours pris sont lus en direct
+     * dans Suivi RH (congés annuels « finalized » dont la date de début est dans l'année).
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> solde(AuthenticatedUser u) {
+        int annee = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Casablanca")).getYear();
+        double pris = 0;
+        for (Map<String, Object> c : (List<Map<String, Object>>) conges(u).get("elements")) {
+            Object st = c.get("statut");
+            boolean finalise = st instanceof Map<?, ?> sm && "finalized".equals(String.valueOf(sm.get("code")));
+            String debut = String.valueOf(c.get("dateDebut"));
+            if (finalise && annuel(c) && debut.startsWith(String.valueOf(annee)) && c.get("nombreJours") != null) pris += ((Number) c.get("nombreJours")).doubleValue();
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("annee", annee); out.put("pris", pris);
+        List<Map<String, Object>> r = jdbc.queryForList("SELECT droit, reporte FROM solde_conge WHERE personnel_id = ? AND annee = ?", u.personnelId(), annee);
+        Double droit = null; double reporte = 0; String source = null;
+        if (!r.isEmpty() && ((Number) r.get(0).get("droit")).doubleValue() > 0) {
+            droit = ((Number) r.get(0).get("droit")).doubleValue(); reporte = ((Number) r.get(0).get("reporte")).doubleValue(); source = "solde";
+        } else {
+            List<String> p = jdbc.queryForList("SELECT valeur FROM parametre WHERE cle = 'conge.annuel.droit_jours' AND date_effet <= CURDATE() ORDER BY date_effet DESC LIMIT 1", String.class);
+            if (!p.isEmpty()) { try { droit = Double.parseDouble(p.get(0).trim().replace(',', '.')); source = "parametre"; } catch (NumberFormatException ignore) { /* droit inconnu */ } }
+        }
+        out.put("droit", droit); out.put("reporte", reporte); out.put("droitSource", source);
+        out.put("restant", droit == null ? null : Math.max(0, droit + reporte - pris));
+        return out;
+    }
+
     public Map<String, Object> deplacements(AuthenticatedUser u) {
         String ppr = ppr(u);
         List<Map<String, Object>> l = new ArrayList<>();

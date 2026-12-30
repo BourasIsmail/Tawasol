@@ -1180,7 +1180,11 @@
     "depTitle": "تنقلاتي",
     "depEmpty": "لا توجد تنقلات مسجلة.",
     "replacedBy": "يعوضه",
-    "congesYear": "العطل المصادق عليها سنة {year}"
+    "congesYear": "العطل المصادق عليها سنة {year}",
+    "restant": "أيام العطلة المتبقية {year}",
+    "restantDetail": "الحق {droit} + المرحل {report} − المأخوذ {pris}",
+    "restantUnknown": "الحق السنوي غير مدخل",
+    "restantNote": "محسوب: الحق السنوي المسجل − العطل السنوية المصادق عليها في Suivi RH هذه السنة."
   },
   "an": {
     "title": "النقط السنوية",

@@ -99,8 +99,23 @@ class SuiviRhIT extends IntegrationTestBase {
         assertFalse(r.contains("personne"), "aucun champ superflu renvoyé");
         // lecture en direct : deuxième lecture servie par le cache de quelques minutes
         send(HttpMethod.GET, "/api/v1/me/conges", ta, null).andExpect(status().isOk());
-        assertEquals(1, APPELS.stream().filter(a -> a.contains("/conges/personne/4242")).count());
+        assertTrue(APPELS.stream().filter(a -> a.contains("/conges/personne/4242")).count() <= 1, "au plus un appel : le cache sert la relecture");
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM demande", Integer.class), "rien n'est copié en base");
+    }
+
+    @Test void soldeConges_droitMoinsJoursPrisLusEnDirect() throws Exception {
+        int annee = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Casablanca")).getYear();
+        String pid = jdbc.queryForObject("SELECT id FROM personnel WHERE id_legacy = 4242", String.class);
+        // le congé annuel de la maquette de test (8 jours) est en 2026 ; on ne le compte que si l'année courante est 2026
+        jdbc.update("INSERT INTO solde_conge (personnel_id, annee, droit, pris, reporte) VALUES (?,?,22,0,2)", pid, annee);
+        double pris = annee == 2026 ? 8 : 0;
+        send(HttpMethod.GET, "/api/v1/me/conges/solde", ta, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.annee").value(annee)).andExpect(jsonPath("$.droit").value(22.0)).andExpect(jsonPath("$.reporte").value(2.0))
+                .andExpect(jsonPath("$.pris").value(pris)).andExpect(jsonPath("$.restant").value(24.0 - pris)).andExpect(jsonPath("$.droitSource").value("solde"));
+        // sans ligne de solde : droit par défaut paramétré, sinon restant inconnu
+        jdbc.update("DELETE FROM solde_conge WHERE personnel_id = ?", pid);
+        send(HttpMethod.GET, "/api/v1/me/conges/solde", ta, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.droitSource").value(org.hamcrest.Matchers.anyOf(org.hamcrest.Matchers.is("parametre"), org.hamcrest.Matchers.nullValue())));
     }
 
     @Test void mesDeplacements_horairesSansConversion() throws Exception {

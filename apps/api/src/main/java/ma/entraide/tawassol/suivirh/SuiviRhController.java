@@ -22,6 +22,11 @@ public class SuiviRhController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.conges(u));
     }
 
+    @GetMapping("/conges/solde")
+    public ResponseEntity<Map<String, Object>> solde(@AuthenticationPrincipal AuthenticatedUser u) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.solde(u));
+    }
+
     @GetMapping("/deplacements")
     public ResponseEntity<Map<String, Object>> deplacements(@AuthenticationPrincipal AuthenticatedUser u) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.deplacements(u));

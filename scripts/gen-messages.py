@@ -173,6 +173,10 @@ T("dos.journal","Journal","السجل")
 T("dos.fiche","Fiche confirmée le {date}","تم تأكيد الملف بتاريخ {date}")
 T("dos.ficheTodo","Fiche à confirmer","الملف في انتظار التأكيد")
 T("nv.hrPub","Publications","المنشورات")
+T("sr.restant","Jours de congé restants {year}","أيام العطلة المتبقية {year}")
+T("sr.restantDetail","droit {droit} + report {report} − pris {pris}","الحق {droit} + المرحل {report} − المأخوذ {pris}")
+T("sr.restantUnknown","droit annuel non renseigné","الحق السنوي غير مدخل")
+T("sr.restantNote","Calculé : droit annuel enregistré − congés annuels validés dans Suivi RH cette année.","محسوب: الحق السنوي المسجل − العطل السنوية المصادق عليها في Suivi RH هذه السنة.")
 for lang,idx in (("fr",1),("ar",2)):
     out = {}
     for r in R:

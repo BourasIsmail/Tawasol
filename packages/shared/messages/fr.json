@@ -1180,7 +1180,11 @@
     "depTitle": "Mes déplacements",
     "depEmpty": "Aucun déplacement enregistré.",
     "replacedBy": "remplacé par",
-    "congesYear": "Congés validés en {year}"
+    "congesYear": "Congés validés en {year}",
+    "restant": "Jours de congé restants {year}",
+    "restantDetail": "droit {droit} + report {report} − pris {pris}",
+    "restantUnknown": "droit annuel non renseigné",
+    "restantNote": "Calculé : droit annuel enregistré − congés annuels validés dans Suivi RH cette année."
   },
   "an": {
     "title": "Notes annuelles",
