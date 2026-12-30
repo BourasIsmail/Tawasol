@@ -15,7 +15,6 @@ interface Lib { code: string; fr?: string; ar?: string }
 interface Conge { id: number; type: Lib | null; statut: Lib | null; dateDebut?: string; dateFin?: string; nombreJours?: number }
 interface Dep { id: number; objet?: string; dateDepart?: string; dateRetour?: string | null; statut: Lib | null; arrivee: Lib | null }
 interface Doc { id: string }
-interface Solde { annee: number; droit: number | null; reporte: number; pris: number; restant: number | null }
 
 export default function Dashboard() {
   const t = useTranslations();
@@ -27,7 +26,6 @@ export default function Dashboard() {
   // congés et déplacements lus en direct dans Suivi RH : son indisponibilité ne bloque pas le tableau de bord
   const cg = useQuery({ queryKey: ['mes-conges'], queryFn: () => api<{ elements: Conge[] }>('me/conges'), retry: false });
   const dp = useQuery({ queryKey: ['mes-deplacements'], queryFn: () => api<{ elements: Dep[] }>('me/deplacements'), retry: false });
-  const sd = useQuery({ queryKey: ['solde-conges'], queryFn: () => api<Solde>('me/conges/solde'), retry: false });
   const p = me.data?.personnel;
   const ar = locale === 'ar';
   const name = p ? cap(ar ? p.prenomAr : p.prenomFr) : '';
@@ -48,7 +46,6 @@ export default function Dashboard() {
       )}
       <div className="g4">
         <div className="stat"><span>{t('sr.congesYear', { year: annee })}</span><b>{pris ?? '—'}</b></div>
-        <div className="stat"><span>{t('sr.restant', { year: annee })}</span><b>{sd.data?.restant != null ? sd.data.restant : '—'}</b><small>{sd.data?.restant != null ? t('sr.restantDetail', { droit: sd.data.droit ?? 0, report: sd.data.reporte, pris: sd.data.pris }) : t('sr.restantUnknown')}</small></div>
         <div className="stat"><span>{t('dash.lastPayslip')}</span><b>{d.dernierBulletin ? fmtMonthShort(locale, d.dernierBulletin.annee, d.dernierBulletin.mois) : '—'}</b></div>
         <div className="stat"><span>{d.derniereNote ? t('dash.noteYear', { year: d.derniereNote.annee }) : t('dash.lastNote')}</span><b>{d.derniereNote ? `${String(d.derniereNote.note).replace('.', ',')}/20` : '—'}</b></div>
       </div>
