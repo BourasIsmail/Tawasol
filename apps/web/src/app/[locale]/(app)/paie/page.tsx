@@ -8,8 +8,8 @@ import { fmtDate, fmtMoney, fmtMonth } from '@/lib/format';
 import { Icon } from '@/components/Icon';
 import { Card, Empty, ErrorBox, Loading, Page, Pill, Row } from '@/components/ui';
 
-type Tab = 'payslips' | 'bonuses' | 'credits';
-const PATH: Record<Tab, string> = { payslips: 'me/bulletins', bonuses: 'me/primes', credits: 'me/credits' };
+type Tab = 'payslips' | 'credits';
+const PATH: Record<Tab, string> = { payslips: 'me/bulletins', credits: 'me/credits' };
 type Any = Record<string, never> & Record<string, string | number>;
 
 export default function Paie() {
@@ -21,7 +21,7 @@ export default function Paie() {
   return (
     <Page title={t('pay.title')}>
       <div className="tabs" role="tablist">
-        {(['payslips', 'bonuses', 'credits'] as Tab[]).map((k) => <button key={k} type="button" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{t(`pay.${k}`)}</button>)}
+        {(['payslips', 'credits'] as Tab[]).map((k) => <button key={k} type="button" role="tab" aria-pressed={tab === k} onClick={() => setTab(k)}>{t(`pay.${k}`)}</button>)}
       </div>
       {q.isLoading && <Loading />}
       {q.error && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}
@@ -30,7 +30,6 @@ export default function Paie() {
           {q.data.map((r) => {
             if (tab === 'payslips') return <Row key={r.id} main={(() => { const m = fmtMonth(locale, Number(r.annee), Number(r.mois)); return m.charAt(0).toUpperCase() + m.slice(1); })()} sub={`${t('pay.family')} ${money(r.allocFamiliale)} · ${t('pay.mutual')} ${money(r.retenueMutuelle)}`}
               right={<><b className="mono">{money(r.salaireNet)}</b><a className="btn sm" href={`/web/bff/me/bulletins/${r.id}/pdf`} target="_blank" rel="noopener"><Icon name="down" />{t('pay.pdf')}</a></>} />;
-            if (tab === 'bonuses') return <Row key={r.id} main={fmtDate(locale, String(r.datePrime))} sub={`${t('pay.gross')} ${money(r.montantBrut)} · ${t('pay.tax')} ${money(r.ir)}`} right={<b className="mono">{money(r.montantNet)}</b>} />;
             if (tab === 'credits') return <Row key={r.id} main={String(r.banque)} sub={`${t('pay.monthly')} ${money(r.mensualite)} · ${t('pay.monthsLeft')} ${r.nbMoisRestants}`} right={<b className="mono">{money(r.montantRestant)}</b>} />;
             return null;
           })}

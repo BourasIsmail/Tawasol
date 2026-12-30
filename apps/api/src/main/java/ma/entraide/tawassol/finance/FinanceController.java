@@ -71,12 +71,6 @@ public class FinanceController {
                 .header("X-Content-Type-Options", "nosniff").body(bytes);
     }
 
-    @GetMapping("/primes")
-    public List<Map<String, Object>> primes(@AuthenticationPrincipal AuthenticatedUser u) {
-        audit.record(u.userId(), "PRIME_READ", "prime", null, null, null);
-        return jdbc.queryForList("SELECT id, type_prime AS typePrime, montant_brut AS montantBrut, ir, montant_net AS montantNet, date_prime AS datePrime FROM prime WHERE personnel_id = ? AND statut = 'publie' ORDER BY date_prime DESC", pid(u));
-    }
-
     @GetMapping("/credits")
     public List<Map<String, Object>> credits(@AuthenticationPrincipal AuthenticatedUser u) {
         audit.record(u.userId(), "CREDIT_READ", "credit", null, null, null);

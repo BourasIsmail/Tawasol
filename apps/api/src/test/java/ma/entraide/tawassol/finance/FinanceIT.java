@@ -50,8 +50,7 @@ class FinanceIT extends IntegrationTestBase {
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM journal_audit WHERE action = 'SALAIRE_PDF'", Integer.class));
     }
 
-    @Test void primesEtCreditsPublies() throws Exception {
-        send(HttpMethod.GET, "/api/v1/me/primes", ta, null).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].montantNet").value(3440.0));
+    @Test void creditsPublies_etPlusDePrimes() throws Exception {
         send(HttpMethod.GET, "/api/v1/me/credits", ta, null).andExpect(jsonPath("$[0].nbMoisRestants").value(18));
         send(HttpMethod.GET, "/api/v1/me/credits", tb, null).andExpect(jsonPath("$.length()").value(0));
     }
