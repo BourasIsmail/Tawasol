@@ -1016,7 +1016,13 @@
     "params": "Paramètres de conformité",
     "audit": "Journal d'audit",
     "backToResp": "Retour à mon espace responsable",
-    "backToRh": "Retour à mon espace RH"
+    "backToRh": "Retour à mon espace RH",
+    "conges": "Mes congés",
+    "deplacements": "Mes déplacements",
+    "adminNotes": "Notes annuelles",
+    "purge": "Comptes hors AD",
+    "lots": "Lots d'import",
+    "backToAdmin": "Retour à l'administration"
   },
   "par": {
     "conge_annuel_droit_jours": "Droit annuel de congé",
@@ -1150,5 +1156,43 @@
     "reserved2": "Réservé",
     "byYearNote": "Reste de l'année = droit + report − jours imputés à cette année − réservé, comme dans Suivi RH (un congé consomme d'abord le reste de l'année précédente). Le droit et le report suivent des règles à valider par la RH. « Réservé » : demandes en cours dont la période n'est pas passée. « Reconstitué » : jours repris de Suivi RH, en cours de vérification par la RH.",
     "alreadyCounted": "déjà compté"
+  },
+  "sr": {
+    "source": "Données lues en direct dans Suivi RH.",
+    "congesTitle": "Mes congés",
+    "congesEmpty": "Aucun congé enregistré.",
+    "depTitle": "Mes déplacements",
+    "depEmpty": "Aucun déplacement enregistré.",
+    "replacedBy": "remplacé par",
+    "congesYear": "Congés validés en {year}"
+  },
+  "an": {
+    "title": "Notes annuelles",
+    "intro": "Saisissez ou corrigez la note d'un agent : elle est publiée tout de suite à l'agent.",
+    "matricule": "Matricule",
+    "year": "Année",
+    "note": "Note (sur 20)",
+    "appreciation": "Appréciation",
+    "save": "Enregistrer",
+    "saved": "Note enregistrée.",
+    "empty": "Aucune note.",
+    "confirmDelete": "Supprimer cette note ?",
+    "delete": "Supprimer"
+  },
+  "pg": {
+    "title": "Comptes hors annuaire AD",
+    "intro": "Liste des comptes TAWASSOL qui n'existent pas dans l'annuaire. Rien n'est supprimé avant votre confirmation. Les fiches des agents (paie, notes…) sont conservées.",
+    "simulate": "Lancer la simulation",
+    "total": "Comptes TAWASSOL : {n}",
+    "ad": "Comptes dans l'annuaire : {n}",
+    "toDelete": "À supprimer : {n}",
+    "none": "Aucun compte à supprimer.",
+    "protected": "Comptes protégés",
+    "confirm": "Supprimer ces {n} comptes",
+    "confirmAsk": "Supprimer définitivement ces comptes ? Cette action ne se défait pas.",
+    "done": "{n} comptes supprimés.",
+    "login": "Identifiant",
+    "agent": "Agent",
+    "reason": "Raison"
   }
 }

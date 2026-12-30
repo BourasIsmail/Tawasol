@@ -83,11 +83,6 @@ public class FinanceController {
         return jdbc.queryForList("SELECT id, banque, num_dossier AS numDossier, type_credit AS typeCredit, mensualite, montant_global AS montantGlobal, montant_restant AS montantRestant, nb_mois_restants AS nbMoisRestants, date_debut AS dateDebut FROM credit WHERE personnel_id = ? AND statut = 'publie' ORDER BY date_debut DESC", pid(u));
     }
 
-    @GetMapping("/ordres-mission")
-    public List<Map<String, Object>> missions(@AuthenticationPrincipal AuthenticatedUser u) {
-        return jdbc.queryForList("SELECT id, numero_ordm AS numeroOrdm, objet, date_depart AS dateDepart, date_retour AS dateRetour, statut, montant_total AS montantTotal FROM ordre_mission WHERE personnel_id = ? ORDER BY date_depart DESC", pid(u));
-    }
-
     private String pid(AuthenticatedUser u) {
         if (u.personnelId() == null) throw new ApiException(HttpStatus.FORBIDDEN, "NO_PERSONNEL", "Ce compte n'est lié à aucun agent");
         return u.personnelId();

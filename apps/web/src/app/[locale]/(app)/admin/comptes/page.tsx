@@ -44,7 +44,7 @@ export default function Comptes() {
   const total = comptes.data?.total ?? 0, size = comptes.data?.size ?? 25;
   return (
     <Page title={t('adm.accTitle')} actions={<button type="button" className="btn pri" onClick={() => setCreating(!creating)}><Icon name="plus" />{t('acc.create')}</button>}>
-      {creating && <CreateAccount scope="admin" />}
+      {creating && <CreateAccount />}
       {editing && (
         <Card title={t('adm.editTitle', { login: editing.login })}>
           <div className="ff c2">

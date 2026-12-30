@@ -12,16 +12,17 @@ interface Candidat { id: string; matricule: string; nomFr: string; prenomFr: str
 interface Resultat { id: string; login: string; lienEnvoye: boolean; motDePasseInitial?: string | null }
 
 /** Création de compte : l'agent est choisi dans la liste des agents sans compte ; le mot de passe est généré, jamais saisi. */
-export function CreateAccount({ scope, onDone }: { scope: 'admin' | 'rh'; onDone?: () => void }) {
+export function CreateAccount({ onDone }: { onDone?: () => void }) {
   const t = useTranslations();
   const locale = useLocale();
   const qc = useQueryClient();
-  const base = scope === 'admin' ? 'admin/utilisateurs' : 'rh/comptes';
+  const base = 'admin/utilisateurs';
+  const scope = 'admin';
   const [q, setQ] = useState('');
   const [pid, setPid] = useState('');
   const [roleId, setRoleId] = useState('');
   const [login, setLogin] = useState('');
-  const roles = useQuery({ queryKey: [scope, 'roles-creation'], queryFn: () => api<Role[]>(scope === 'admin' ? 'admin/roles' : 'rh/comptes/roles') });
+  const roles = useQuery({ queryKey: [scope, 'roles-creation'], queryFn: () => api<Role[]>('admin/roles') });
   const cands = useQuery({ queryKey: [scope, 'candidats', q], queryFn: () => api<Candidat[]>(`${base}/candidats?q=${encodeURIComponent(q)}`) });
   const create = useMutation({
     mutationFn: () => api<Resultat>(base, { method: 'POST', json: { personnelId: pid || undefined, roleId, login: login || undefined } }),

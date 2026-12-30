@@ -27,7 +27,7 @@ export function LoginForm() {
         return;
       }
       const { mustChangePassword, role } = (await res.json()) as { mustChangePassword: boolean; role: string };
-      window.location.href = mustChangePassword ? `/${locale}/change-password` : `/${locale}/${role === 'responsable' ? 'responsable/dashboard' : role === 'rh' ? 'rh/dashboard' : 'dashboard'}`;
+      window.location.href = mustChangePassword ? `/${locale}/change-password` : `/${locale}/${role === 'admin' ? 'admin/comptes' : 'dashboard'}`;
     } catch {
       setError('generic');
     } finally {

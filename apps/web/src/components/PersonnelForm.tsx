@@ -14,15 +14,15 @@ interface Ref { id: string; code: string | number; nomFr?: string; libelleFr?: s
 interface Ev { id: string; type: string; ancienneValeur?: string; nouvelleValeur: string; dateEffet: string; decisionRef?: string }
 const EMPTY: Fiche = { matricule: '', nomFr: '', prenomFr: '', nomAr: '', prenomAr: '', structureId: '', dateRecrutement: '' };
 
-export function PersonnelForm({ id, scope = 'rh' }: { id?: string; scope?: 'rh' | 'admin' }) {
-  const base = scope === 'admin' ? 'admin' : 'rh';
+export function PersonnelForm({ id }: { id?: string }) {
+  const base = 'admin';
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
   const qc = useQueryClient();
   const [tab, setTab] = useState<'id' | 'car'>('id');
   const [f, setF] = useState<Record<string, string>>({});
-  const fiche = useQuery({ queryKey: ['rhfiche', scope, id], queryFn: () => api<Fiche>(`${base}/personnel/${id}`), enabled: !!id });
+  const fiche = useQuery({ queryKey: ['rhfiche', id], queryFn: () => api<Fiche>(`${base}/personnel/${id}`), enabled: !!id });
   const structs = useQuery({ queryKey: ['rhstructs'], queryFn: () => api<(Ref & { actif: boolean | number })[]>(`${base}/structures`) });
   const grades = useQuery({ queryKey: ['rhgrades'], queryFn: () => api<Ref[]>(`${base}/grades`) });
   const car = useQuery({ queryKey: ['rhcar', id], queryFn: () => api<Ev[]>(`${base}/personnel/${id}/carriere`), enabled: !!id && tab === 'car' });
@@ -33,10 +33,10 @@ export function PersonnelForm({ id, scope = 'rh' }: { id?: string; scope?: 'rh' 
   const set = (k: string) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const payload = () => ({ ...f, echelle: f.echelle ? Number(f.echelle) : undefined, gradeId: f.gradeId || undefined });
   const save = useMutation({
-    mutationFn: () => (id ? api<{ id: string }>(`${base}/personnel/${id}`, { method: 'PUT', json: payload() }) : api<{ id: string }>('rh/personnel', { method: 'POST', json: payload() })),
-    onSuccess: (r) => { qc.invalidateQueries({ queryKey: ['rhfiche'] }); qc.invalidateQueries({ queryKey: ['rhcar'] }); if (!id) router.push(`/${locale}/rh/personnel/${r.id}`); },
+    mutationFn: () => (id ? api<{ id: string }>(`${base}/personnel/${id}`, { method: 'PUT', json: payload() }) : api<{ id: string }>('admin/personnel', { method: 'POST', json: payload() })),
+    onSuccess: (r) => { qc.invalidateQueries({ queryKey: ['rhfiche'] }); qc.invalidateQueries({ queryKey: ['rhcar'] }); if (!id) router.push(`/${locale}/admin/personnel/${r.id}`); },
   });
-  const off = useMutation({ mutationFn: () => api(`rh/personnel/${id}`, { method: 'DELETE' }), onSuccess: () => router.push(`/${locale}/rh/personnel`) });
+  const off = useMutation({ mutationFn: () => api(`admin/personnel/${id}`, { method: 'DELETE' }), onSuccess: () => router.push(`/${locale}/admin/comptes`) });
   if (id && fiche.isLoading) return <Loading />;
   if (fiche.error) return <ErrorBox error={fiche.error} onRetry={() => fiche.refetch()} />;
   const inp = (k: string, label: string, type = 'text') => <Field label={label}><input type={type} value={f[k] ?? ''} onChange={set(k)} /></Field>;
@@ -66,7 +66,7 @@ export function PersonnelForm({ id, scope = 'rh' }: { id?: string; scope?: 'rh' 
           {save.isSuccess && <p className="okt" role="status">{t('rhstaff.saved')}</p>}
           <div className="acts">
             <button type="button" className="btn pri" disabled={save.isPending} onClick={() => save.mutate()}>{t('rhstaff.save')}</button>
-            {id && scope === 'rh' && <button type="button" className="btn bad" onClick={() => off.mutate()}>{t('rhstaff.deactivate')}</button>}
+            {id && <button type="button" className="btn bad" onClick={() => off.mutate()}>{t('rhstaff.deactivate')}</button>}
           </div>
           <p className="rib"><Icon name="lock" />{t('rhstaff.sensitiveNote')}</p>
         </Card>

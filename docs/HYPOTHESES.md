@@ -120,3 +120,11 @@ Hypothèses prises en Phase 0 faute de source. Chacune est à confirmer.
 - Verrouillage local conservé (5 échecs, 15 min) en plus de celui de l'AD. Si l'annuaire est injoignable : message « Annuaire indisponible » (503), sans repli sur un mot de passe local (sauf comptes locaux).
 - Certificat : vérifié. Si l'AD utilise une autorité interne, déposer son certificat PEM dans `./certs` et définir `LDAP_CA_FILE=/certs/ad-ca.pem`.
 - Le mot de passe du compte de service vit uniquement dans le `.env` de la VM (jamais dans git). Il a transité par la conversation : le renouveler.
+
+
+## H-ROLES — Deux rôles, API Suivi RH (décembre 2026)
+
+- Le système n'a que deux rôles : **agent** (ses propres données : fiche, paie et crédits, congés, déplacements, notes annuelles, documents partagés) et **admin** (comptes liés à l'AD, paie et crédits par import, notes annuelles, documents et annonces). Migration V24 : les comptes `rh` et `responsable` deviennent `agent`, P4071 devient `admin`, le compte local `admin` reste le compte de secours.
+- Retirés du code : demandes, circuit de validation, responsables et suppléance, notation (circuit), réclamations, attestations, gestion de carrière RH, missions locales, migrateur historique. Les données déjà en base ne sont pas supprimées.
+- **Congés et déplacements** : lus en direct dans l'API interne de Suivi RH (`GET /conges/personne/{PPR}`, `GET /deplacements/personne/{PPR}`), cache mémoire de 5 minutes, rien n'est copié en base ni écrit dans les journaux. L'identifiant PPR est `personnel.id_legacy` (identifiant de la personne dans Suivi RH), à défaut le matricule s'il est numérique : **hypothèse à vérifier** sur quelques agents. Identifiants d'accès : `SUIVIRH_TOKEN` ou `SUIVIRH_SECRET` (HMAC) dans le `.env` de la VM uniquement ; l'IP de la VM doit être autorisée côté Suivi RH.
+- **Purge des comptes hors AD** : `GET /api/v1/admin/ldap/purge/simulation` puis `POST /api/v1/admin/ldap/purge` avec le jeton de la simulation. Seuls les comptes sont supprimés ; les comptes locaux de secours et le compte de l'administrateur qui agit sont protégés ; un annuaire vide bloque l'opération.
