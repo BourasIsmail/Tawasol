@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/me")
 public class MeController {
     public record ErreurFiche(@NotBlank @Size(max = 60) String champ, @Size(max = 250) String valeurProposee, @NotBlank String description) {}
-    public record Observations(@NotBlank String observations) {}
 
     private final JdbcTemplate jdbc;
     private final AuditService audit;
@@ -44,15 +43,7 @@ public class MeController {
 
     @GetMapping("/notes")
     public List<Map<String, Object>> notes(@AuthenticationPrincipal AuthenticatedUser u) {
-        return jdbc.queryForList("SELECT CAST(annee AS UNSIGNED) AS annee, note, appreciation, date_validation AS dateValidation, observations_agent AS observationsAgent FROM note_annuelle WHERE personnel_id = ? AND statut = 'publiee' ORDER BY annee DESC", pid(u));
-    }
-
-    @PutMapping("/notes/{annee}/observations")
-    public Map<String, Object> observations(@AuthenticationPrincipal AuthenticatedUser u, @PathVariable int annee, @Valid @RequestBody Observations req) {
-        int n = jdbc.update("UPDATE note_annuelle SET observations_agent = ? WHERE personnel_id = ? AND annee = ? AND statut = 'publiee'", req.observations(), pid(u), annee);
-        if (n == 0) throw ApiException.notFound();
-        audit.record(u.userId(), "NOTE_OBSERVATIONS", "note_annuelle", String.valueOf(annee), null, null);
-        return Map.of("annee", annee, "enregistre", true);
+        return jdbc.queryForList("SELECT CAST(annee AS UNSIGNED) AS annee, note, appreciation, date_validation AS dateValidation FROM note_annuelle WHERE personnel_id = ? AND statut = 'publiee' ORDER BY annee DESC", pid(u));
     }
 
     @GetMapping("/tableau-de-bord")

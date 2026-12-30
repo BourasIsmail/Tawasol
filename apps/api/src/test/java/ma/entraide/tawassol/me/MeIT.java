@@ -37,14 +37,10 @@ class MeIT extends IntegrationTestBase {
         send(HttpMethod.GET, "/api/v1/notifications?nonLues=true", ta, null).andExpect(jsonPath("$.items.length()").value(0));
     }
 
-    @Test void noteAnnuelle_publieeSeulement_etObservations() throws Exception {
+    @Test void noteAnnuelle_publieeSeulement() throws Exception {
         jdbc.update("INSERT INTO note_annuelle (id, personnel_id, annee, note, appreciation, statut) VALUES (?,?,2025,16.25,'Très bien','publiee')", UUID.randomUUID().toString(), pa);
         jdbc.update("INSERT INTO note_annuelle (id, personnel_id, annee, note, appreciation, statut) VALUES (?,?,2026,12.00,'Bien','soumise')", UUID.randomUUID().toString(), pa);
         send(HttpMethod.GET, "/api/v1/me/notes", ta, null).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].annee").value(2025)).andExpect(jsonPath("$[0].note").value(16.25));
-        send(HttpMethod.PUT, "/api/v1/me/notes/2025/observations", ta, Map.of("observations", "Je souhaite un réexamen")).andExpect(status().isOk());
-        send(HttpMethod.PUT, "/api/v1/me/notes/2026/observations", ta, Map.of("observations", "x")).andExpect(status().isNotFound());
-        send(HttpMethod.PUT, "/api/v1/me/notes/2025/observations", tb, Map.of("observations", "x")).andExpect(status().isNotFound());
-        assertEquals("Je souhaite un réexamen", jdbc.queryForObject("SELECT observations_agent FROM note_annuelle WHERE personnel_id = ? AND annee = 2025", String.class, pa));
     }
 
     @Test void tableauDeBord() throws Exception {
