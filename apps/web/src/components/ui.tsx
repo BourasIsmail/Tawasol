@@ -82,3 +82,10 @@ export function WebOnly({ children }: { children: ReactNode }) {
   const t = useTranslations('nav3');
   return <><div className="ban webonly-note"><div><b>{t('webOnly')}</b></div></div><div className="webonly">{children}</div></>;
 }
+
+/** Bouton œil : les montants confidentiels sont masqués par défaut (•••••• MAD) et ne s'affichent qu'à la demande de leur titulaire. */
+export function Reveal({ show, onToggle }: { show: boolean; onToggle: () => void }) {
+  const t = useTranslations('common');
+  return <button type="button" className="btn sm" aria-pressed={show} onClick={onToggle}><Icon name="eye" />{show ? t('hideAmounts') : t('showAmounts')}</button>;
+}
+export const MASK = '••••••';

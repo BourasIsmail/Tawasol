@@ -58,7 +58,9 @@
     "mad": "MAD",
     "days": "{n} j",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "showAmounts": "Afficher les montants",
+    "hideAmounts": "Masquer les montants"
   },
   "dash": {
     "hello": "Bonjour {name}",
@@ -197,7 +199,7 @@
     "alreadyAttached": "{n} pièce(s) déjà jointe(s)"
   },
   "pay": {
-    "title": "Paie, primes, crédits",
+    "title": "Paie et crédits",
     "payslips": "Bulletins",
     "bonuses": "Primes",
     "credits": "Crédits",
@@ -214,7 +216,8 @@
     "remaining": "Restant dû",
     "monthsLeft": "Mois restants",
     "empty": "Aucune donnée publiée.",
-    "disclaimer": "Restitution informative des données de paie. Elle ne remplace pas le système de paie de l'État."
+    "disclaimer": "Restitution informative des données de paie. Elle ne remplace pas le système de paie de l'État.",
+    "private": "Montants masqués par défaut : visibles uniquement par vous."
   },
   "note": {
     "title": "Note annuelle",
@@ -958,7 +961,11 @@
     "sheet": "Fiche",
     "editTitle": "Modifier le compte {login}",
     "emailHint": "Laisser vide pour conserver l'adresse actuelle.",
-    "editNote": "L'identifiant ne doit pas être celui d'un autre compte ; l'ancien identifiant perd ses sessions ouvertes. L'adresse e-mail est celle de la fiche de l'agent. L'identité et le dossier de l'agent se modifient depuis « Fiche »."
+    "editNote": "L'identifiant ne doit pas être celui d'un autre compte ; l'ancien identifiant perd ses sessions ouvertes. L'adresse e-mail est celle de la fiche de l'agent. L'identité et le dossier de l'agent se modifient depuis « Fiche ».",
+    "selected": "{n} sélectionné(s)",
+    "bulkReset": "Réinitialiser les mots de passe",
+    "bulkDisable": "Désactiver",
+    "selectAll": "Tout sélectionner"
   },
   "shell": {
     "panelTitle": "Votre espace RH, simple et sécurisé",
@@ -1007,7 +1014,7 @@
     "pay": "Paiement des missions",
     "career": "Carrière",
     "hrNotation": "Notation",
-    "hrPub": "Réclamations et publications",
+    "hrPub": "Publications",
     "hrDocs": "Documents PDF",
     "reports": "Rapports",
     "accounts": "Comptes",
@@ -1203,5 +1210,45 @@
     "login": "Identifiant",
     "agent": "Agent",
     "reason": "Raison"
+  },
+  "col": {
+    "type": "Type",
+    "period": "Période",
+    "duration": "Durée",
+    "status": "Statut",
+    "mission": "Mission",
+    "date": "Date",
+    "route": "Trajet",
+    "amount": "Montant",
+    "month": "Mois",
+    "net": "Net à payer",
+    "bank": "Banque",
+    "monthly": "Mensualité",
+    "monthsLeft": "Mois restants",
+    "remaining": "Reste dû",
+    "family": "Alloc. familiales",
+    "mutual": "Retenue mutuelle",
+    "download": "Bulletin",
+    "account": "Compte",
+    "role": "Rôle",
+    "agent": "Agent"
+  },
+  "dos": {
+    "all": "Voir tout",
+    "title": "Mon dossier",
+    "matricule": "Matricule",
+    "grade": "Grade · échelle",
+    "service": "Affectation",
+    "status": "Statut",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "recentLeaves": "Congés récents",
+    "recentTrips": "Déplacements récents",
+    "docsTitle": "Documents partagés",
+    "docsEmpty": "Aucun document partagé pour le moment",
+    "docsAll": "Voir les documents",
+    "journal": "Journal",
+    "fiche": "Fiche confirmée le {date}",
+    "ficheTodo": "Fiche à confirmer"
   }
 }

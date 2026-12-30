@@ -262,3 +262,23 @@ button,.btn,input,select,textarea,.fld input,.fld select,.fld textarea,.login in
 .bt{background:var(--surface2);border-top:1px solid var(--line)}.bt a.on{color:var(--brand-text)}
 @media (max-width:800px){.tb{padding:0 16px}.tb .bc{display:none}.tb .per,.tb .vs,.tb .who{display:none}.main{padding:14px 16px 84px}.tb .u{margin-inline-start:auto}}
 @media (max-width:1100px){.tb .s{display:none}}
+
+.scroll{overflow:auto;max-height:66vh}
+.tbl th.num,.tbl td.num{text-align:end;white-space:nowrap}
+.tbl thead th{z-index:1;border-bottom:1px solid var(--line)}
+.tbl td{border-top:1px solid var(--line)}
+.tbl tr.sel{background:var(--brand-soft)}
+.tbl input[type=checkbox]{accent-color:var(--brand);width:15px;height:15px;min-height:0;padding:0}
+.bulk{position:fixed;bottom:24px;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 32px);z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-size:12px}
+.bulk button{min-height:28px;border-radius:4px;background:transparent;color:#E2E8F0;font-size:12px;font-weight:500;padding:0 8px}
+.bulk button:hover{background:rgba(255,255,255,.12);color:#fff}.bulk .ghost{color:var(--faint)}
+.bulk .vs{width:1px;height:16px;background:#334155}
+.dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:900px){.dash{grid-template-columns:repeat(12,minmax(0,1fr))}.dash>.l{grid-column:span 8}.dash>.r{grid-column:span 4}}
+.dash>div{display:flex;flex-direction:column;gap:16px;min-width:0}
+.kvl{display:flex;flex-direction:column}.kvl>div{padding:10px 16px;border-top:1px solid var(--line)}.kvl>div:first-child{border-top:0}
+.kvl dt{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}.kvl dd{margin:2px 0 0;font-size:12.5px;font-weight:500}
+.jr{list-style:none;margin:0;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.jr li{position:relative;padding-inline-start:14px;border-inline-start:1px solid var(--line)}
+.jr li::before{content:"";position:absolute;inset-inline-start:-5px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--brand);border:2px solid #fff}
+.jr small{display:block;color:var(--faint);font-size:10.5px}

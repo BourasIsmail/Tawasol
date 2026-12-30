@@ -21,6 +21,7 @@ export default function Comptes() {
   const [page, setPage] = useState(0);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Compte | null>(null);
+  const [sel, setSel] = useState<Set<string>>(new Set());
   const [login, setLogin] = useState('');
   const [email, setEmail] = useState('');
   const params = `q=${encodeURIComponent(q)}&page=${page}${filtre === 'legacy' ? '&legacy=true' : filtre === 'actif' ? '&actif=true' : filtre === 'inactif' ? '&actif=false' : ''}`;
@@ -40,6 +41,18 @@ export default function Comptes() {
     if (msg && !window.confirm(msg)) return;
     save.mutate({ id: c.id, estActif: !c.estActif });
   };
+  const rows = comptes.data?.content ?? [];
+  const allOn = rows.length > 0 && rows.every((c) => sel.has(c.id));
+  const flip = (id: string) => setSel((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const bulk = useMutation({
+    mutationFn: async (kind: 'reset' | 'disable') => {
+      for (const id of sel) {
+        if (kind === 'reset') await api(`admin/utilisateurs/${id}/reinitialiser`, { method: 'POST' });
+        else await api(`admin/utilisateurs/${id}`, { method: 'PUT', json: { estActif: false } });
+      }
+    },
+    onSuccess: () => { setSel(new Set()); qc.invalidateQueries({ queryKey: ['admin-comptes'] }); },
+  });
   const lib = (r: Role) => (locale === 'ar' ? r.libelleAr : r.libelleFr);
   const total = comptes.data?.total ?? 0, size = comptes.data?.size ?? 25;
   return (
@@ -72,9 +85,10 @@ export default function Comptes() {
       {comptes.data && (comptes.data.content.length === 0 ? <Card><Empty title={t('mis.empty')} /></Card> : (
         <Card flush>
           <div className="scroll">
-            <table className="tbl"><thead><tr><th>{t('adm.colLogin')}</th><th>{t('adm.colRole')}</th><th>{t('adm.colAgent')}</th><th>{t('adm.colState')}</th><th /></tr></thead>
+            <table className="tbl"><thead><tr><th style={{ width: 36 }}><input type="checkbox" aria-label={t('adm.selectAll')} checked={allOn} onChange={() => setSel(allOn ? new Set() : new Set(rows.map((c) => c.id)))} /></th><th>{t('adm.colLogin')}</th><th>{t('adm.colRole')}</th><th>{t('adm.colAgent')}</th><th>{t('adm.colState')}</th><th /></tr></thead>
               <tbody>{comptes.data.content.map((c) => (
-                <tr key={c.id}>
+                <tr key={c.id} className={sel.has(c.id) ? 'sel' : ''}>
+                  <td><input type="checkbox" aria-label={c.login} checked={sel.has(c.id)} onChange={() => flip(c.id)} /></td>
                   <td className="mono">{c.login}</td>
                   <td>
                     <select aria-label={t('adm.colRole')} value={c.roleId ?? ''} onChange={(e) => e.target.value && save.mutate({ id: c.id, roleId: e.target.value })} style={{ border: 0, background: 'none', padding: 0, minHeight: 0 }}>
@@ -104,6 +118,14 @@ export default function Comptes() {
         <button type="button" className="btn sm" disabled={page === 0} onClick={() => setPage(page - 1)}>{t('adm.prev')}</button>
         <button type="button" className="btn sm" disabled={(page + 1) * size >= total} onClick={() => setPage(page + 1)}>{t('adm.next')}</button>
       </div>
+      {sel.size > 0 && (
+        <div className="bulk" role="region" aria-live="polite">
+          <b>{t('adm.selected', { n: sel.size })}</b><span className="vs" aria-hidden="true" />
+          <button type="button" disabled={bulk.isPending} onClick={() => window.confirm(t('adm.confirmReset')) && bulk.mutate('reset')}>{t('adm.bulkReset')}</button>
+          <button type="button" disabled={bulk.isPending} onClick={() => window.confirm(t('adm.confirmDisable')) && bulk.mutate('disable')}>{t('adm.bulkDisable')}</button>
+          <button type="button" className="ghost" onClick={() => setSel(new Set())}>{t('common.cancel')}</button>
+        </div>
+      )}
     </Page>
   );
 }
