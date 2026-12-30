@@ -1022,7 +1022,16 @@
     "adminNotes": "النقط السنوية",
     "purge": "حسابات خارج الدليل",
     "lots": "دفعات الاستيراد",
-    "backToAdmin": "العودة إلى الإدارة"
+    "backToAdmin": "العودة إلى الإدارة",
+    "secSpace": "فضائي",
+    "secPay": "التعويضات",
+    "secComm": "التواصل",
+    "secAdmin": "الإدارة",
+    "secPub": "النشر",
+    "secDir": "الدليل والتدقيق",
+    "period": "السنة المالية {year}",
+    "entity": "المؤسسة",
+    "entityName": "التعاون الوطني"
   },
   "par": {
     "conge_annuel_droit_jours": "الحق السنوي في العطلة",

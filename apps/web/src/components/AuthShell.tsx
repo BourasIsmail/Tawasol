@@ -16,9 +16,10 @@ export function AuthShell({ title, subtitle, brand, children }: { title?: string
   return (
     <main className="login-main">
       <div style={{ width: 'min(400px,100%)', display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
+        <img className="login-logo" src="/logo-entraide.png" alt="Entraide Nationale" />
         {brand && (
           <header style={{ textAlign: 'center' }}>
-            <b style={{ fontSize: 22 }}>TAWASSOL · تواصل</b>
+            <b style={{ fontSize: 20 }}>TAWASSOL · تواصل</b>
             <div className="muted">{subtitle ?? t('app.tagline')}</div>
           </header>
         )}

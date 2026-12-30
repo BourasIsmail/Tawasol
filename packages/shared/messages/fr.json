@@ -1022,7 +1022,16 @@
     "adminNotes": "Notes annuelles",
     "purge": "Comptes hors AD",
     "lots": "Lots d'import",
-    "backToAdmin": "Retour à l'administration"
+    "backToAdmin": "Retour à l'administration",
+    "secSpace": "Mon espace",
+    "secPay": "Rémunération",
+    "secComm": "Communication",
+    "secAdmin": "Administration",
+    "secPub": "Publication",
+    "secDir": "Annuaire et audit",
+    "period": "Exercice {year}",
+    "entity": "Établissement",
+    "entityName": "Entraide Nationale"
   },
   "par": {
     "conge_annuel_droit_jours": "Droit annuel de congé",

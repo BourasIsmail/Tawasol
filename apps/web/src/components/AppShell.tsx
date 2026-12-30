@@ -10,27 +10,27 @@ import { Icon } from './Icon';
 import { Loading } from './ui';
 
 /** Entrées de navigation de la maquette, par profil : même ordre, mêmes icônes, mêmes libellés. m = présent dans la barre basse du téléphone. */
-export interface Item { id: string; icon: string; href: string; m?: boolean; sep?: boolean }
+export interface Item { id: string; icon: string; href: string; m?: boolean; sep?: boolean; sec?: string }
 
 const AGENT: Item[] = [
-  { id: 'dashboard', icon: 'home', href: '/dashboard', m: true },
-  { id: 'fiche', icon: 'user', href: '/fiche' },
-  { id: 'conges', icon: 'cal', href: '/conges', m: true },
-  { id: 'deplacements', icon: 'plane', href: '/deplacements', m: true },
-  { id: 'paie', icon: 'wallet', href: '/paie', m: true },
-  { id: 'note', icon: 'star', href: '/note' },
-  { id: 'documents', icon: 'book', href: '/documents' },
-  { id: 'notifications', icon: 'bell', href: '/notifications' },
+  { id: 'dashboard', icon: 'home', href: '/dashboard', sec: 'secSpace', m: true },
+  { id: 'fiche', icon: 'user', href: '/fiche', sec: 'secSpace' },
+  { id: 'conges', icon: 'cal', href: '/conges', sec: 'secSpace', m: true },
+  { id: 'deplacements', icon: 'plane', href: '/deplacements', sec: 'secSpace', m: true },
+  { id: 'paie', icon: 'wallet', href: '/paie', sec: 'secPay', m: true },
+  { id: 'note', icon: 'star', href: '/note', sec: 'secPay' },
+  { id: 'documents', icon: 'book', href: '/documents', sec: 'secComm' },
+  { id: 'notifications', icon: 'bell', href: '/notifications', sec: 'secComm' },
 ];
 
 const ADMIN: Item[] = [
-  { id: 'accounts', icon: 'users', href: '/admin/comptes', m: true },
-  { id: 'imports', icon: 'up', href: '/admin/imports', m: true },
-  { id: 'lots', icon: 'list', href: '/admin/lots' },
-  { id: 'adminNotes', icon: 'star', href: '/admin/notes', m: true },
-  { id: 'hrPub', icon: 'book', href: '/admin/publications', m: true },
-  { id: 'purge', icon: 'shield', href: '/admin/purge' },
-  { id: 'audit', icon: 'shield', href: '/admin/audit' },
+  { id: 'accounts', icon: 'users', href: '/admin/comptes', sec: 'secAdmin', m: true },
+  { id: 'imports', icon: 'up', href: '/admin/imports', sec: 'secAdmin', m: true },
+  { id: 'lots', icon: 'list', href: '/admin/lots', sec: 'secAdmin' },
+  { id: 'adminNotes', icon: 'star', href: '/admin/notes', sec: 'secAdmin', m: true },
+  { id: 'hrPub', icon: 'book', href: '/admin/publications', sec: 'secPub', m: true },
+  { id: 'purge', icon: 'shield', href: '/admin/purge', sec: 'secDir' },
+  { id: 'audit', icon: 'shield', href: '/admin/audit', sec: 'secDir' },
 ];
 
 interface Me { userId: string; role: string; personnel?: { prenomFr: string; nomFr: string; prenomAr: string; nomAr: string } }
@@ -46,7 +46,7 @@ export function useNav(): { items: Item[]; space: 'agent' | 'admin' } {
   const me = useMe();
   const space: 'agent' | 'admin' = me.data?.role === 'admin' && path.startsWith('/admin') ? 'admin' : 'agent';
   const base = space === 'admin' ? ADMIN : AGENT;
-  const items = space === 'admin' && me.data?.personnel ? [...base, { id: 'mySpace', icon: 'user', href: '/dashboard', sep: true }] : base;
+  const items = space === 'admin' && me.data?.personnel ? [...base, { id: 'mySpace', icon: 'user', href: '/dashboard', sep: true, sec: 'secSpace' }] : base;
   return { items, space };
 }
 
@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const label = (it: Item) => t(`nv.${it.id}`);
   const mobile = items.filter((i) => i.m).slice(0, 4);
   const chip = space === 'admin' ? t('nv.role_admin') : t('nv.role_agent');
-  const rib = space === 'admin' ? 'rib_ad' : 'rib_ag';
+  const current = items.find(isOn);
   const blocked = me.data && path.startsWith('/admin') && !isAdmin;
   const canShow = !!me.data?.personnel || (isAdmin && path.startsWith('/admin'));
   // un admin lié à un agent garde un moyen de revenir à l'espace d'administration
@@ -87,13 +87,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="app">
       <aside className="side">
-        <div className="logo">
-          <svg width="26" height="26" viewBox="0 0 38 38" aria-hidden="true"><circle cx="15" cy="19" r="11" fill="#fff" opacity=".9" /><circle cx="24" cy="19" r="11" fill="none" stroke="#fff" strokeWidth="3" /></svg>
-          <span>{t('app.name')}</span>
-        </div>
-        <nav aria-label="Navigation" style={{ display: 'contents' }}>
-          {items.map((it) => (
+        <div className="logo"><img src="/logo-entraide.png" alt="Entraide Nationale" /></div>
+        <nav aria-label="Navigation" className="sn">
+          {items.map((it, i) => (
             <span key={it.id} style={{ display: 'contents' }}>
+              {it.sec && it.sec !== items[i - 1]?.sec && !it.sep && <span className="grp">{t(`nv.${it.sec}`)}</span>}
               {it.sep && <hr />}
               <Link href={`/${locale}${it.href}`} className={isOn(it) ? 'on' : ''} aria-current={isOn(it) ? 'page' : undefined}>
                 <Icon name={it.icon} /><span>{label(it)}</span>{it.id === 'notifications' && count > 0 && <b className="badge">{count}</b>}
@@ -102,22 +100,26 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
           {back && <Link href={`/${locale}${back.href}`}><Icon name="chev" className="chev" /><span>{back.text}</span></Link>}
         </nav>
+        <div className="ent"><small>{t('nv.entity')}</small><b>{t('nv.entityName')}</b></div>
         <button type="button" className="logout" onClick={logout}>{t('nav.logout')}</button>
       </aside>
       <div className="col">
         <div className="tb">
-          <div className="s"><Icon name="search" /><span>{t('nv.search')}</span></div>
+          <nav className="bc" aria-label="Fil d'Ariane">
+            <span>{current?.sec ? t(`nv.${current.sec}`) : t('nv.entityName')}</span><span className="sl">/</span><b>{current ? label(current) : ''}</b>
+          </nav>
+          <div className="s"><Icon name="search" /><span>{t('nv.search')}</span><kbd>Ctrl K</kbd></div>
           <span className="grow" />
           <div className="u">
-            <span className="pill">{chip}</span>
+            <span className="per">{t('nv.period', { year: new Date().getFullYear() })}</span>
+            <span className="vs" aria-hidden="true" />
             <Link href={`/${locale}/notifications`} className="bell" aria-label={t('nav.notifications')}><Icon name="bell" />{count > 0 && <b className="badge">{count}</b>}</Link>
             <div className="av" aria-hidden="true">{initials}</div>
-            <b className="uname">{name}</b>
+            <span className="who"><b className="uname">{name}</b><small>{chip}</small></span>
             <Link className="lang" href={`/${locale === 'fr' ? 'ar' : 'fr'}${path}`} hrefLang={locale === 'fr' ? 'ar' : 'fr'}>{locale === 'fr' ? 'العربية' : 'Français'}</Link>
           </div>
         </div>
         <main className="main">
-          <div className="rib"><Icon name="lock" />{t(`nv.${rib}`)}</div>
           {me.isLoading && <Loading />}
           {me.data && !me.data.personnel && !isAdmin && <p className="ban">{t('nav.noAgent')}</p>}
           {blocked && <p className="ban bad" role="alert">{t('errors.ACCESS_DENIED')}</p>}
