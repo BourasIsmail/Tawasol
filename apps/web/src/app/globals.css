@@ -383,3 +383,23 @@ body{background:#F5F7FB}.main{background:#F5F7FB;padding:22px 28px;gap:18px}
 @media (max-width:800px){.ph:not(.plain){padding:18px 18px}.ph:not(.plain)::before{width:180px;height:180px}}
 .steps{gap:10px;margin:2px 0 0;padding:0}.steps li{background:#fff;border:1px solid #E6EAF2;color:#64748B;font-weight:600}
 .main>.steps{margin:16px 0 14px}.main>.ph:not(.plain){margin-bottom:4px}
+
+/* ===== Pages hors accueil : une seule teinte, dégradés doux (pas de couleurs vives) ===== */
+.main[data-page]{--hero:linear-gradient(120deg,#E7EDFF 0%,#EFEAFE 100%);--hero-line:#D6DEF7;--hero-ink:#27346B;--btn:linear-gradient(120deg,#5F78E6,#7C8CF3)}
+.ph:not(.plain){background:var(--hero);color:var(--hero-ink);box-shadow:none;border:1px solid var(--hero-line)}
+.ph:not(.plain)::before{background:rgba(255,255,255,.55)}.ph:not(.plain)::after{background:rgba(255,255,255,.4)}
+.ph:not(.plain) h2{color:var(--hero-ink);font-weight:650}.ph:not(.plain) .sub{color:#5B6794}
+.ph:not(.plain) .btn{background:#fff;border-color:var(--hero-line);color:var(--hero-ink);backdrop-filter:none}
+.ph:not(.plain) .btn:hover{background:#F6F8FF}.ph:not(.plain) .btn.pri{background:var(--btn);color:#fff;border-color:transparent}
+.tabs button[aria-pressed="true"],.tabs a[aria-pressed="true"],.tabs [aria-selected="true"]{background:linear-gradient(120deg,#E7EDFF,#EFEAFE);color:#27346B;border-color:#C9D4F6;box-shadow:none}
+.seg a[aria-current=true],.chip[aria-pressed="true"]{background:#E7EDFF;color:#27346B;border-color:#C9D4F6}
+.steps li.on{background:linear-gradient(120deg,#E7EDFF,#EFEAFE);color:#27346B;border-color:#C9D4F6}.steps li.done{background:#F1F8F5;color:#2F7D62;border-color:#D4EADF}
+.meter i{background:linear-gradient(90deg,#8EA0F0,#A992F2)}
+.main[data-page] .btn.pri,.main[data-page] .login button{background:var(--btn)}
+.main[data-page] .btn.pri:hover{filter:brightness(.95);background:var(--btn)}
+.main:not([data-page=dashboard]) .tbl thead th{background:linear-gradient(180deg,#FAFBFF,#F3F5FD)}
+.main:not([data-page=dashboard]) .panel>header{background:linear-gradient(90deg,#F4F6FF,#F8F5FF)}
+.bulk{background:linear-gradient(90deg,#334155,#4B5563)}
+.login-main{background:linear-gradient(135deg,#EAF0FF,#F3EEFF)}
+.login{box-shadow:0 10px 30px rgba(39,52,107,.12);border:1px solid #E3E8F8}
+.login button:not(.linkbtn){background:linear-gradient(120deg,#5F78E6,#7C8CF3)}
