@@ -22,8 +22,25 @@ public class AdminNotesController {
 
     private final JdbcTemplate jdbc;
     private final AuditService audit;
+    private final NotesImportService importService;
 
-    public AdminNotesController(JdbcTemplate jdbc, AuditService audit) { this.jdbc = jdbc; this.audit = audit; }
+    public AdminNotesController(JdbcTemplate jdbc, AuditService audit, NotesImportService importService) { this.jdbc = jdbc; this.audit = audit; this.importService = importService; }
+
+    /** Contrôle du tableau annuel de notation : rien n'est écrit. */
+    @PostMapping(value = "/import/controle", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public NotesImportService.Resultat controle(@RequestParam("fichier") org.springframework.web.multipart.MultipartFile fichier, @RequestParam(required = false) Integer annee) throws java.io.IOException {
+        return importService.controler(contenu(fichier), annee);
+    }
+
+    @PostMapping(value = "/import", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public NotesImportService.Resultat importer(@AuthenticationPrincipal AuthenticatedUser u, @RequestParam("fichier") org.springframework.web.multipart.MultipartFile fichier, @RequestParam(required = false) Integer annee) throws java.io.IOException {
+        return importService.importer(u, contenu(fichier), annee);
+    }
+
+    private static byte[] contenu(org.springframework.web.multipart.MultipartFile f) throws java.io.IOException {
+        if (f.isEmpty() || f.getSize() > 10L * 1024 * 1024) throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "Fichier vide ou supérieur à 10 Mo");
+        return f.getBytes();
+    }
 
     @GetMapping
     public List<Map<String, Object>> liste(@RequestParam(required = false) Integer annee, @RequestParam(required = false) String q) {

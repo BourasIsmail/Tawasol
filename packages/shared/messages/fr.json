@@ -1199,7 +1199,10 @@
     "saved": "Note enregistrée.",
     "empty": "Aucune note.",
     "confirmDelete": "Supprimer cette note ?",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "importTitle": "Importer le tableau annuel de notation",
+    "importHint": "Fichier Excel « جدول التنقيط » : le matricule et la note sont lus automatiquement, l'année est lue dans le titre. Une note déjà enregistrée pour la même année est remplacée ; les notes sont visibles par les agents dès l'import.",
+    "imported": "{n} notes importées et publiées."
   },
   "pg": {
     "title": "Comptes hors annuaire AD",
