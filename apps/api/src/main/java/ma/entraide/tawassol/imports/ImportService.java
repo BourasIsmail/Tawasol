@@ -237,7 +237,7 @@ public class ImportService {
         Rapport rap0 = val.resultat().rapport();
         if (rap0.anomalies().stream().anyMatch(a -> a.ligne() == 0 && a.niveau().equals("ERREUR"))) throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "MAPPING_INCOMPLET", "Le fichier ne peut pas être importé : voir le contrôle");
         String sha = sha256(d.fichier());
-        if (jdbc.queryForObject("SELECT COUNT(*) FROM import_lot WHERE type_import = ? AND fichier_sha256 = ? AND statut <> 'annule'", Integer.class, d.type(), sha) > 0) {
+        if (!(d.rh() && d.type().equals("personnel")) && jdbc.queryForObject("SELECT COUNT(*) FROM import_lot WHERE type_import = ? AND fichier_sha256 = ? AND statut <> 'annule'", Integer.class, d.type(), sha) > 0) {
             throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_FILE", "Ce fichier a déjà été importé");
         }
         if (val.brouillonExistant() && !d.remplacerBrouillon()) throw new ApiException(HttpStatus.CONFLICT, "PERIOD_HAS_DRAFT", "Des salaires en brouillon existent pour cette période : confirmez leur remplacement");
@@ -324,7 +324,8 @@ public class ImportService {
         jdbc.query("SELECT id, UPPER(matricule), situation_service, som FROM personnel", rs -> { ids.put(rs.getString(2), rs.getString(1)); if (rs.getString(4) != null) somsActuels.put(rs.getString(1), rs.getString(4)); if ("sortie_de_service".equals(rs.getString(3))) sortis.add(rs.getString(1)); });
         jdbc.query("SELECT personnel_id FROM utilisateur WHERE role = 'admin' AND est_actif = 1 AND personnel_id IS NOT NULL", rs -> { admins.add(rs.getString(1)); });
         Map<String, String> grades = new HashMap<>();
-        jdbc.query("SELECT libelle_fr, id FROM grade", rs -> { grades.put(ImportSpec.normalise(rs.getString(1)), rs.getString(2)); });
+        jdbc.query("SELECT libelle_fr, id FROM grade", rs -> { grades.put(cleGrade(rs.getString(1)), rs.getString(2)); });
+        Map<String, Integer> gradesInconnus = new java.util.TreeMap<>();
         List<Ligne> valides = new ArrayList<>();
         Set<String> vus = new HashSet<>();
         int sortisInconnus = 0;
@@ -353,8 +354,8 @@ public class ImportService {
             if (sorti && admins.contains(pid)) { an.add(new Anomalie(n, "matricule", "ADMIN_PROTEGE", "Administrateur marqué « sortie de service » dans le fichier : son accès n'est pas bloqué (" + mat + ")", "AVERTISSEMENT")); v.put("sorti", false); v.put("garderAcces", true); }
             if (cPos != null && !sorti) { String pos = POSITIONS.get(ImportSpec.normalise(raw.getOrDefault(cPos, ""))); v.put("position", pos == null && !raw.getOrDefault(cPos, "").isBlank() ? "autre" : pos); }
             if (cGrade != null && !raw.getOrDefault(cGrade, "").isBlank()) {
-                String gid = grades.get(ImportSpec.normalise(raw.get(cGrade)));
-                if (gid != null) v.put("gradeId", gid); else an.add(new Anomalie(n, "grade", "UNKNOWN_GRADE", "Grade absent du référentiel, inchangé : " + raw.get(cGrade).trim(), "AVERTISSEMENT"));
+                String gid = grades.get(cleGrade(raw.get(cGrade)));
+                if (gid != null) v.put("gradeId", gid); else gradesInconnus.merge(raw.get(cGrade).trim(), 1, Integer::sum);
             }
             champ(v, an, n, "echelle", cEchelle == null ? "" : raw.getOrDefault(cEchelle, ""), x -> new BigDecimal(x).intValue());
             champ(v, an, n, "echelon", cEchelon == null ? "" : raw.getOrDefault(cEchelon, ""), x -> String.valueOf(new BigDecimal(x).intValue()));
@@ -366,6 +367,7 @@ public class ImportService {
             champ(v, an, n, "situation_familiale", cFam == null ? "" : raw.getOrDefault(cFam, ""), x -> { String r = SITUATIONS.get(x.toUpperCase()); if (r == null) throw new IllegalArgumentException(); return r; });
             valides.add(new Ligne(n, v));
         }
+        for (var g : gradesInconnus.entrySet()) an.add(new Anomalie(0, "grade", "UNKNOWN_GRADE", "Grade absent du référentiel, inchangé pour " + g.getValue() + " agents : « " + g.getKey() + " »", "AVERTISSEMENT"));
         if (!inconnus.isEmpty()) an.add(resume(inconnus, "agents en activité absents de TAWASSOL : ignorés (aucune création)"));
         if (sortisInconnus > 0) an.add(new Anomalie(0, "matricule", "SORTIS_IGNORES", sortisInconnus + " agents sortis de service absents de TAWASSOL : ignorés", "AVERTISSEMENT"));
         List<Map<String, Object>> apercu = new ArrayList<>();
@@ -384,6 +386,24 @@ public class ImportService {
         if (connu == null || fichier == null || fichier.isBlank()) return false;
         String a = connu.trim().replaceFirst("^0+(?=.)", ""), b = fichier.trim().replaceFirst("\\.0+$", "").replaceFirst("^0+(?=.)", "");
         return !a.equals(b);
+    }
+
+    /** Clé de comparaison des grades : sans accents ni articles, « 2ème / 2EME / deuxième » = 2, « 1er / premier » = 1. */
+    static String cleGrade(String s) {
+        if (s == null) return "";
+        String n = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase().replaceAll("[^a-z0-9]+", " ").trim();
+        List<String> out = new ArrayList<>();
+        for (String t : n.split(" ")) {
+            switch (t) {
+                case "de", "du", "des", "la", "le", "d", "l" -> { }
+                case "1er", "1ere", "1e", "premier", "premiere" -> out.add("1");
+                case "2eme", "2e", "2nd", "deuxieme", "second", "seconde" -> out.add("2");
+                case "3eme", "3e", "troisieme" -> out.add("3");
+                case "4eme", "4e", "quatrieme" -> out.add("4");
+                default -> out.add(t);
+            }
+        }
+        return String.join("", out);
     }
 
     private interface Conv { Object ap(String s); }

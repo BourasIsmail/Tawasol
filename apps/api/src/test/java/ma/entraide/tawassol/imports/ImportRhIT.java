@@ -128,12 +128,14 @@ class ImportRhIT extends IntegrationTestBase {
         byte[] pers = xlsx(h, new Object[] {1162726, "N", "P", "INCONNU", mA, "Activite"}, new Object[] {5, "N", "P", "INCONNU", mB, "Activite"}, new Object[] {"12x", "N", "P", "INCONNU", mRh, "Activite"});
         post("/api/v1/admin/imports/controle", "personnel", pers, "Personnel.xlsx").andExpect(jsonPath("$.rapport.anomalies[?(@.code=='INVALID_VALUE')]").exists());
         importer("personnel", pers, "Personnel.xlsx");
+        importer("personnel", pers, "Personnel.xlsx");   // mise à jour idempotente : le même fichier peut être réimporté
         assertEquals("1162726", jdbc.queryForObject("SELECT som FROM personnel WHERE id = ?", String.class, pA));
         assertNull(jdbc.queryForObject("SELECT som FROM personnel WHERE id = ?", String.class, pRh));
         // paie : un SOM différent de celui de la fiche bloque la ligne ; un SOM identique ou une fiche sans SOM passe
         byte[] paie = xlsx(new Object[] {"ANNEE", "MOIS", "MAT", "SOM", "00Net"}, new Object[] {2026, 12, mA, 1162726, 1000}, new Object[] {2026, 12, mB, 999, 1000}, new Object[] {2026, 12, mRh, 42, 1000});
         post("/api/v1/admin/imports/controle", "salaire", paie, "paie.xlsx").andExpect(jsonPath("$.rapport.valides").value(2)).andExpect(jsonPath("$.rapport.anomalies[?(@.code=='SOM_MISMATCH')].niveau").value("ERREUR"));
         // changement de SOM par le fichier Personnel : signalé
+        assertTrue(ImportService.cleGrade("ADJOINT TECHNIQUE 2EME GRADE").equals(ImportService.cleGrade("Adjoint technique de 2ème grade")));
         byte[] pers2 = xlsx(h, new Object[] {1162727, "N", "P", "INCONNU", mA, "Activite"});
         post("/api/v1/admin/imports/controle", "personnel", pers2, "Personnel2.xlsx").andExpect(jsonPath("$.rapport.anomalies[?(@.code=='SOM_CHANGED')]").exists());
         // fiche de l'agent : le SOM est affiché
