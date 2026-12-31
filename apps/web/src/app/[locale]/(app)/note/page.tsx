@@ -25,7 +25,6 @@ export default function NotePage() {
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}><b style={{ fontSize: 40 }}>{fr(last.note)}</b><span className="muted">/ 20</span><span className="pill ok"><Icon name="check" />{t('note.published')}</span></div>
           <dl className="kv">
             <div><dt>{t('note.appreciation')}</dt><dd>{last.appreciation ?? '—'}</dd></div>
-            {last.dateValidation && <div><dt>{t('note.validatedOn')}</dt><dd className="mono">{fmtDate(locale, last.dateValidation)}</dd></div>}
           </dl>
         </Card>
       </div>
