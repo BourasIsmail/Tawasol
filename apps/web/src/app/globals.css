@@ -289,3 +289,51 @@ button,.btn,input,select,textarea,.fld input,.fld select,.fld textarea,.login in
 .tb{position:sticky;top:0;z-index:30}
 .tb-logo{display:none;height:34px;width:auto}
 @media (max-width:800px){.tb-logo{display:block}.tb .u{gap:8px}}
+
+/* ================= Design « vif » : tuiles en dégradé, bandeaux pastel, menu en pastille ================= */
+:root{--brand:#2740B8;--brand-text:#2740B8;--brand-soft:#E8ECFF;--g-green:linear-gradient(120deg,#0FA58B,#17C3A2);--g-orange:linear-gradient(120deg,#F9731B,#F8504B);--g-violet:linear-gradient(120deg,#5B5BE8,#8B5CF6);--g-blue:linear-gradient(120deg,#1D4ED8,#3B82F6)}
+body{background:#F5F7FB}.main{background:#F5F7FB;padding:22px 28px;gap:18px}
+.panel,.card,.login,.ban{border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.06);border:1px solid #E6EAF2;background:#fff}
+.btn,button,input,select,textarea,.fld input,.fld select,.fld textarea,.login input{border-radius:8px}
+.btn.pri{background:linear-gradient(120deg,#2740B8,#4F46E5);border-color:transparent}.btn.pri:hover{background:linear-gradient(120deg,#1E3399,#4338CA)}
+/* coque */
+.side{background:#fff;border-inline-end:1px solid #E6EAF2}
+.side .logo{border-bottom:1px solid #E6EAF2}
+.side a{border-inline-start:0;border-radius:10px;margin:2px 8px;padding:9px 12px;color:#334155;font-size:13.5px}
+[dir=rtl] .side a{padding:9px 12px}
+.side a:hover{background:#EEF2FF;color:#1E293B}
+.side a.on{background:linear-gradient(90deg,#1D4ED8,#3730A3);color:#fff;font-weight:600;box-shadow:0 4px 10px rgba(55,48,163,.25)}
+.side a.on .ic{color:#fff}
+.side .grp{padding:16px 20px 6px;color:#7C8AA5}
+.side .ent{background:#F8FAFF;border-radius:10px;border-color:#E6EAF2}
+.logout{background:linear-gradient(90deg,#F43F5E,#FB923C);border:0;color:#fff;border-radius:10px;min-height:38px;font-weight:600;font-size:13px}
+.logout:hover{background:linear-gradient(90deg,#E11D48,#F97316)}
+.badge{background:#EF4444;border-radius:999px}
+.tb{background:#fff;border-bottom:1px solid #E6EAF2}
+.tb .s{border-radius:10px;background:#fff}
+.av{border-radius:10px;background:linear-gradient(135deg,#EC4899,#6366F1);width:34px;height:34px;font-size:12px;font-weight:600}
+.tb .who b{font-size:13px}
+/* tuiles d'indicateurs */
+.g4{border:0;background:transparent;overflow:visible;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4>.stat{position:relative;overflow:hidden;border:0;border-radius:14px;padding:20px 22px;color:#fff;box-shadow:0 6px 16px rgba(15,23,42,.12);min-height:98px;justify-content:center}
+.g4>.stat:first-child{border-inline-start:0}
+.g4>.stat:nth-child(4n+1){background:var(--g-green)}.g4>.stat:nth-child(4n+2){background:var(--g-orange)}.g4>.stat:nth-child(4n+3){background:var(--g-violet)}.g4>.stat:nth-child(4n+4){background:var(--g-blue)}
+.g4>.stat::before,.g4>.stat::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.g4>.stat::before{width:220px;height:220px;inset-inline-end:-60px;top:-90px}.g4>.stat::after{width:150px;height:150px;inset-inline-end:60px;bottom:-100px;background:rgba(255,255,255,.08)}
+.g4>.stat span{color:rgba(255,255,255,.92);font-size:12px}.g4>.stat b{color:#fff;font-size:28px;font-weight:700;position:relative}
+.g4>.stat small{color:rgba(255,255,255,.85)}
+.stat .ico{position:absolute;inset-inline-end:20px;top:50%;transform:translateY(-50%);width:44px;height:44px;stroke-width:1.5;color:#fff;opacity:.95}
+/* bandeaux pastel des cartes */
+.panel>header{border-radius:12px 12px 0 0;padding:14px 20px;border-bottom:1px solid #E6EAF2;background:linear-gradient(90deg,#D5F3EE,#E6F7F3)}
+.panel>header h3{font-size:13px;font-weight:600;color:#0F172A}
+.dash>.l .panel:nth-of-type(2n)>header,.dash>.r .panel:nth-of-type(2n+1)>header{background:linear-gradient(90deg,#E6E1FB,#EEF0FF)}
+.dash>.r .panel:nth-of-type(2n)>header{background:linear-gradient(90deg,#FFE3DA,#FFF0D9)}
+.main>.panel:nth-of-type(3n+2)>header{background:linear-gradient(90deg,#E6E1FB,#EEF0FF)}.main>.panel:nth-of-type(3n+3)>header{background:linear-gradient(90deg,#FFE3DA,#FFF0D9)}
+.tbl th{background:#fff;color:#64748B}
+.tbl tbody tr:hover{background:#F5F8FF}
+.pill,.pill.t,.pill.i,.pill.ok,.pill.warn,.pill.bad{border-radius:999px;background:#fff}
+.tabs button[aria-pressed="true"],.tabs a[aria-pressed="true"]{color:#2740B8;border-color:#2740B8}
+.steps li{border-radius:10px}
+.bulk{border-radius:12px}
+.login-main{background:linear-gradient(135deg,#EEF2FF,#F5F7FB)}
+@media (max-width:800px){.main{padding:14px 14px 84px}.g4{grid-template-columns:minmax(0,1fr)}.g4>.stat{border-top:0}.bt{background:#fff}}

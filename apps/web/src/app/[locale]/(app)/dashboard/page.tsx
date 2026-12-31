@@ -43,9 +43,9 @@ export default function Dashboard() {
         <div className="ban warn"><Icon name="alert" /><div><b>{t('dash.verifyTitle')}</b><small>{t('dash.verifyText')}</small></div><Link className="btn pri" href={`/${locale}/fiche`}>{t('dash.verify')}</Link></div>
       )}
       <div className="g4">
-        <div className="stat"><span>{t('sr.congesYear', { year: annee })}</span><b>{pris ?? '—'}</b></div>
-        <div className="stat"><span>{t('dash.lastPayslip')}</span><b>{d.dernierBulletin ? fmtMonthShort(locale, d.dernierBulletin.annee, d.dernierBulletin.mois) : '—'}</b></div>
-        <div className="stat"><span>{d.derniereNote ? t('dash.noteYear', { year: d.derniereNote.annee }) : t('dash.lastNote')}</span><b>{d.derniereNote ? `${String(d.derniereNote.note).replace('.', ',')}/20` : '—'}</b></div>
+        <div className="stat"><span>{t('sr.congesYear', { year: annee })}</span><Icon name="cal" className="ico" /><b>{pris ?? '—'}</b></div>
+        <div className="stat"><span>{t('dash.lastPayslip')}</span><Icon name="wallet" className="ico" /><b>{d.dernierBulletin ? fmtMonthShort(locale, d.dernierBulletin.annee, d.dernierBulletin.mois) : '—'}</b></div>
+        <div className="stat"><span>{d.derniereNote ? t('dash.noteYear', { year: d.derniereNote.annee }) : t('dash.lastNote')}</span><Icon name="star" className="ico" /><b>{d.derniereNote ? `${String(d.derniereNote.note).replace('.', ',')}/20` : '—'}</b></div>
       </div>
       <div className="dash">
         <div className="l">
