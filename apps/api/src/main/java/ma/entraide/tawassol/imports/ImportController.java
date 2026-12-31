@@ -57,8 +57,8 @@ public class ImportController {
     public ImportService.Resultat controle(@RequestParam String type, @RequestParam("fichier") MultipartFile fichier, @RequestParam(required = false) String mapping,
                                            @RequestParam(required = false) String modeleId, @RequestParam(required = false) String encodage, @RequestParam(required = false) String separateur,
                                            @RequestParam(required = false) String separateurDecimal, @RequestParam(required = false) String formatDate, @RequestParam(required = false) Integer ligneEntete,
-                                           @RequestParam(required = false) Integer annee, @RequestParam(required = false) Integer mois) throws IOException {
-        return service.controler(demande(type, fichier, mapping, modeleId, encodage, separateur, separateurDecimal, formatDate, ligneEntete, annee, mois, false));
+                                           @RequestParam(required = false) Integer annee, @RequestParam(required = false) Integer mois, @RequestParam(required = false) String profil) throws IOException {
+        return service.controler(demande(type, fichier, mapping, modeleId, encodage, separateur, separateurDecimal, formatDate, ligneEntete, annee, mois, false, profil));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -66,8 +66,8 @@ public class ImportController {
     public Map<String, Object> importer(@AuthenticationPrincipal AuthenticatedUser u, @RequestParam String type, @RequestParam("fichier") MultipartFile fichier, @RequestParam(required = false) String mapping,
                                         @RequestParam(required = false) String modeleId, @RequestParam(required = false) String encodage, @RequestParam(required = false) String separateur,
                                         @RequestParam(required = false) String separateurDecimal, @RequestParam(required = false) String formatDate, @RequestParam(required = false) Integer ligneEntete,
-                                        @RequestParam(required = false) Integer annee, @RequestParam(required = false) Integer mois, @RequestParam(defaultValue = "false") boolean remplacerBrouillon) throws IOException {
-        return service.importer(u, demande(type, fichier, mapping, modeleId, encodage, separateur, separateurDecimal, formatDate, ligneEntete, annee, mois, remplacerBrouillon));
+                                        @RequestParam(required = false) Integer annee, @RequestParam(required = false) Integer mois, @RequestParam(defaultValue = "false") boolean remplacerBrouillon, @RequestParam(required = false) String profil) throws IOException {
+        return service.importer(u, demande(type, fichier, mapping, modeleId, encodage, separateur, separateurDecimal, formatDate, ligneEntete, annee, mois, remplacerBrouillon, profil));
     }
 
     @GetMapping("/lots")
@@ -129,17 +129,19 @@ public class ImportController {
 
     // ---- outils ----
 
-    private Demande demande(String type, MultipartFile f, String mappingJson, String modeleId, String enc, String sep, String sepDec, String fmt, Integer ligne, Integer annee, Integer mois, boolean remplacer) throws IOException {
+    private Demande demande(String type, MultipartFile f, String mappingJson, String modeleId, String enc, String sep, String sepDec, String fmt, Integer ligne, Integer annee, Integer mois, boolean remplacer, String profil) throws IOException {
+        boolean rh = RhFormat.PROFIL.equals(profil);
         Map<String, Object> modele = modele(modeleId);
         Reglages r = reglages(modele, enc, sep, ligne);
         byte[] contenu = contenu(f);
+        if (rh) return new Demande(type, contenu, f.getOriginalFilename(), new Mapping(Map.of(), List.of()), new Reglages("UTF-8", ';', 1), "dd/MM/yyyy", '.', annee, mois, remplacer, null, RhFormat.PROFIL);
         Mapping m;
         if (mappingJson != null && !mappingJson.isBlank()) m = parseMapping(mappingJson);
         else if (modele != null) m = parseMapping((String) modele.get("mapping"));
         else m = new Mapping(ImportSpec.suggerer(type, SheetReader.lire(contenu, r).colonnes()), List.of());
         char dec = sepDec != null && !sepDec.isEmpty() ? sepDec.charAt(0) : modele != null ? ((String) modele.get("separateur_decimal")).charAt(0) : ',';
         String format = fmt != null ? fmt : modele != null ? (String) modele.get("format_date") : "dd/MM/yyyy";
-        return new Demande(type, contenu, f.getOriginalFilename(), m, r, format, dec, annee, mois, remplacer, modeleId);
+        return new Demande(type, contenu, f.getOriginalFilename(), m, r, format, dec, annee, mois, remplacer, modeleId, null);
     }
 
     private byte[] contenu(MultipartFile f) throws IOException {

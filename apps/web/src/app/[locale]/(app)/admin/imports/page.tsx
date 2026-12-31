@@ -13,7 +13,7 @@ interface Analyse { colonnes: string[]; apercu: string[][]; nbLignes: number; ma
 interface Anomalie { ligne: number; champ: string; code: string; message: string; niveau: string }
 interface Controle { rapport: { total: number; valides: number; avertissements: number; erreurs: number; anomalies: Anomalie[] } }
 interface Modele { id: string; nom: string }
-const TYPES = ['personnel', 'salaire', 'prime', 'credit'];
+const TYPES = ['personnel', 'salaire', 'credit'];
 
 export default function Imports() {
   const t = useTranslations();
@@ -21,6 +21,7 @@ export default function Imports() {
   const now = new Date();
   const [step, setStep] = useState(1);
   const [type, setType] = useState('salaire');
+  const [rhFile, setRhFile] = useState(true);
   const [modeleId, setModeleId] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [fmt, setFmt] = useState({ encodage: 'UTF-8', separateur: ';', separateurDecimal: ',', formatDate: 'dd/MM/yyyy' });
@@ -36,6 +37,7 @@ export default function Imports() {
   const form = (withMapping: boolean) => {
     const fd = new FormData();
     fd.append('type', type); fd.append('fichier', file!);
+    if (rhFile) { fd.append('profil', 'rh'); return fd; }
     if (modeleId) fd.append('modeleId', modeleId);
     fd.append('encodage', fmt.encodage); fd.append('separateur', fmt.separateur); fd.append('separateurDecimal', fmt.separateurDecimal); fd.append('formatDate', fmt.formatDate);
     if (type === 'salaire') { fd.append('annee', per.annee); fd.append('mois', per.mois); }
@@ -59,21 +61,23 @@ export default function Imports() {
         {step === 1 && (
           <Card>
             <div className="ff c2">
+              <Field label={t('rhimp.source')}><select value={rhFile ? 'rh' : 'autre'} onChange={(e) => setRhFile(e.target.value === 'rh')}><option value="rh">{t('rhimp.sourceRh')}</option><option value="autre">{t('rhimp.sourceOther')}</option></select></Field>
               <Field label={t('rhimp.type')}><select value={type} onChange={(e) => { setType(e.target.value); setModeleId(''); }}>{TYPES.map((x) => <option key={x} value={x}>{t(`rhimp.t_${x}`)}</option>)}</select></Field>
-              <Field label={t('rhimp.model')}><select value={modeleId} onChange={(e) => setModeleId(e.target.value)}><option value="">{t('rhimp.noModel')}</option>{modeles.data?.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}</select></Field>
-              {type === 'salaire' && <><Field label={t('rhimp.year')}><input type="number" value={per.annee} onChange={(e) => setPer({ ...per, annee: e.target.value })} /></Field><Field label={t('rhimp.month')}><input type="number" min="1" max="12" value={per.mois} onChange={(e) => setPer({ ...per, mois: e.target.value })} /></Field></>}
+              {!rhFile && <Field label={t('rhimp.model')}><select value={modeleId} onChange={(e) => setModeleId(e.target.value)}><option value="">{t('rhimp.noModel')}</option>{modeles.data?.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}</select></Field>}
+              {type === 'salaire' && !rhFile && <><Field label={t('rhimp.year')}><input type="number" value={per.annee} onChange={(e) => setPer({ ...per, annee: e.target.value })} /></Field><Field label={t('rhimp.month')}><input type="number" min="1" max="12" value={per.mois} onChange={(e) => setPer({ ...per, mois: e.target.value })} /></Field></>}
             </div>
-            <details><summary>{t('rhimp.format')}</summary>
+            {!rhFile && <details><summary>{t('rhimp.format')}</summary>
               <div className="ff c2" style={{ marginTop: 10 }}>
                 <Field label={t('rhimp.encoding')}><select value={fmt.encodage} onChange={(e) => setFmt({ ...fmt, encodage: e.target.value })}><option>UTF-8</option><option>windows-1256</option><option>windows-1252</option></select></Field>
                 <Field label={t('rhimp.separator')}><select value={fmt.separateur} onChange={(e) => setFmt({ ...fmt, separateur: e.target.value })}><option value=";">;</option><option value=",">,</option><option value="\t">tab</option></select></Field>
                 <Field label={t('rhimp.decimal')}><select value={fmt.separateurDecimal} onChange={(e) => setFmt({ ...fmt, separateurDecimal: e.target.value })}><option value=",">,</option><option value=".">.</option></select></Field>
                 <Field label={t('rhimp.dateFormat')}><input value={fmt.formatDate} onChange={(e) => setFmt({ ...fmt, formatDate: e.target.value })} /></Field>
               </div>
-            </details>
+            </details>}
+            {rhFile && <p className="muted" style={{ margin: '0 0 8px' }}>{t(`rhimp.rhHint_${type}`)}</p>}
             <div className="drop"><Icon name="up" /><Field label={t('rhimp.file')}><input type="file" accept=".xlsx,.csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field></div>
             {err != null && <ErrorBox error={err} />}
-            <button type="button" className="btn pri" disabled={!file || analyse.isPending} onClick={() => analyse.mutate()}>{t('rhimp.analyse')}</button>
+            <button type="button" className="btn pri" disabled={!file || analyse.isPending || controle.isPending} onClick={() => (rhFile ? controle.mutate() : analyse.mutate())}>{t(rhFile ? 'rhimp.check' : 'rhimp.analyse')}</button>
           </Card>
         )}
         {step === 2 && ana && (
@@ -98,7 +102,7 @@ export default function Imports() {
             )}
             {hasDraft && <label className="fld"><span><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} /> {t('rhimp.replaceDraft')}</span></label>}
             {err != null && <ErrorBox error={err} />}
-            <div className="acts"><button type="button" className="btn" onClick={() => setStep(2)}>{t('rhimp.prev')}</button><button type="button" className="btn pri" disabled={importer.isPending || ctl.rapport.valides === 0 || (hasDraft && !replace)} onClick={() => importer.mutate()}>{t('rhimp.importNow', { n: ctl.rapport.valides })}</button></div>
+            <div className="acts"><button type="button" className="btn" onClick={() => setStep(rhFile ? 1 : 2)}>{t('rhimp.prev')}</button><button type="button" className="btn pri" disabled={importer.isPending || ctl.rapport.valides === 0 || (hasDraft && !replace)} onClick={() => importer.mutate()}>{t('rhimp.importNow', { n: ctl.rapport.valides })}</button></div>
           </>
         )}
         {step === 4 && lot && (

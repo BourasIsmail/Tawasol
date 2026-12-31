@@ -643,7 +643,13 @@
     "prev": "Précédent",
     "newImport": "Nouvel import",
     "preview": "Aperçu",
-    "noRows": "Aucune ligne."
+    "noRows": "Aucune ligne.",
+    "source": "Source du fichier",
+    "sourceRh": "Fichier RH (format Entraide, sans correspondance de colonnes)",
+    "sourceOther": "Autre fichier (correspondance des colonnes à faire)",
+    "rhHint_personnel": "Fichier « Personnel » : met à jour les fiches existantes (grade, échelle, échelon, situation, position). Aucun agent n'est créé. Les agents « sortie de service » déjà présents sont désactivés et leur accès est bloqué.",
+    "rhHint_salaire": "Fichier « paie » du mois : la période est lue dans le fichier. Les lignes importées restent en brouillon jusqu'à la publication du lot.",
+    "rhHint_credit": "Fichier « prêts » du mois : toutes les retenues. À la publication, les crédits qui ne figurent plus dans le fichier sont considérés comme soldés."
   },
   "rhlots": {
     "title": "Lots et publication",
