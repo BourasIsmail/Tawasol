@@ -105,6 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="col">
         <div className="tb">
+          <img className="tb-logo" src="/logo-entraide.png" alt="Entraide Nationale" />
           <nav className="bc" aria-label="Fil d'Ariane">
             <span>{current?.sec ? t(`nv.${current.sec}`) : t('nv.entityName')}</span><span className="sl">/</span><b>{current ? label(current) : ''}</b>
           </nav>

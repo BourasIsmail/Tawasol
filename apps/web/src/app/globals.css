@@ -284,3 +284,8 @@ button,.btn,input,select,textarea,.fld input,.fld select,.fld textarea,.login in
 .jr small{display:block;color:var(--faint);font-size:10.5px}
 .cb.flush{overflow-x:auto}
 @media (max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.g4{grid-template-columns:minmax(0,1fr)}.g4>.stat{border-inline-start:0;border-top:1px solid var(--line)}.g4>.stat:first-child{border-top:0}}
+
+/* logo et en-tête fixés en haut : toujours visibles au défilement */
+.tb{position:sticky;top:0;z-index:30}
+.tb-logo{display:none;height:34px;width:auto}
+@media (max-width:800px){.tb-logo{display:block}.tb .u{gap:8px}}
