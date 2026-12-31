@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/client';
 import { cap, fmtDate, fmtLongDate, fmtMonthShort } from '@/lib/format';
-import { Card, Empty, ErrorBox, Loading, Page, Pill, Row } from '@/components/ui';
+import { Card, Empty, ErrorBox, Loading, Page, Row } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { useMe } from '@/components/AppShell';
 
@@ -35,8 +35,6 @@ export default function Dashboard() {
   const annee = new Date().getFullYear();
   const lib = (l: Lib | null | undefined) => (l ? (ar ? l.ar : l.fr) ?? l.code : '');
   const day = (s?: string | null) => (s ? fmtDate(locale, s.slice(0, 10)) : '—');
-  const toneC = (c?: string) => (c === 'finalized' ? 'approuvee' : c === 'cancelled' ? 'annulee' : 'soumise');
-  const toneD = (c?: string) => (c === 'paid' ? 'payee' : c === 'finalized' ? 'approuvee' : c === 'cancelled' ? 'annulee' : 'soumise');
   const pris = cg.data?.elements.filter((c) => c.statut?.code === 'finalized' && c.dateDebut?.startsWith(String(annee))).length;
   const empty = (txt: string) => <div className="empty" style={{ padding: 18 }}><b>{txt}</b></div>;
   return (
@@ -54,9 +52,9 @@ export default function Dashboard() {
           <Card title={t('dos.recentLeaves')} action={<Link className="linkbtn" href={`/${locale}/conges`}>{t('dos.all')}</Link>} flush>
             {cg.data?.elements.length ? (
               <table className="tbl">
-                <thead><tr><th>{t('col.type')}</th><th>{t('col.period')}</th><th className="num">{t('col.duration')}</th><th>{t('col.status')}</th></tr></thead>
+                <thead><tr><th>{t('col.type')}</th><th>{t('col.period')}</th><th className="num">{t('col.duration')}</th></tr></thead>
                 <tbody>{cg.data.elements.slice(0, 4).map((c) => (
-                  <tr key={c.id}><td><b>{lib(c.type)}</b></td><td>{day(c.dateDebut)} → {day(c.dateFin)}</td><td className="num">{c.nombreJours != null ? t('common.days', { n: c.nombreJours }) : '—'}</td><td><Pill status={toneC(c.statut?.code)} label={lib(c.statut)} /></td></tr>
+                  <tr key={c.id}><td><b>{lib(c.type)}</b></td><td>{day(c.dateDebut)} → {day(c.dateFin)}</td><td className="num">{c.nombreJours != null ? t('common.days', { n: c.nombreJours }) : '—'}</td></tr>
                 ))}</tbody>
               </table>
             ) : empty(t('sr.congesEmpty'))}
@@ -64,9 +62,9 @@ export default function Dashboard() {
           <Card title={t('dos.recentTrips')} action={<Link className="linkbtn" href={`/${locale}/deplacements`}>{t('dos.all')}</Link>} flush>
             {dp.data?.elements.length ? (
               <table className="tbl">
-                <thead><tr><th>{t('col.mission')}</th><th>{t('col.date')}</th><th>{t('col.status')}</th></tr></thead>
+                <thead><tr><th>{t('col.mission')}</th><th>{t('col.date')}</th></tr></thead>
                 <tbody>{dp.data.elements.slice(0, 4).map((x) => (
-                  <tr key={x.id}><td><b>{x.objet ?? '—'}</b><small className="muted" style={{ display: 'block' }}>{lib(x.arrivee)}</small></td><td>{day(x.dateDepart)} → {day(x.dateRetour)}</td><td><Pill status={toneD(x.statut?.code)} label={lib(x.statut)} /></td></tr>
+                  <tr key={x.id}><td><b>{x.objet ?? '—'}</b><small className="muted" style={{ display: 'block' }}>{lib(x.arrivee)}</small></td><td>{day(x.dateDepart)} → {day(x.dateRetour)}</td></tr>
                 ))}</tbody>
               </table>
             ) : empty(t('sr.depEmpty'))}
