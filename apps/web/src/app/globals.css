@@ -282,3 +282,5 @@ button,.btn,input,select,textarea,.fld input,.fld select,.fld textarea,.login in
 .jr li{position:relative;padding-inline-start:14px;border-inline-start:1px solid var(--line)}
 .jr li::before{content:"";position:absolute;inset-inline-start:-5px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--brand);border:2px solid #fff}
 .jr small{display:block;color:var(--faint);font-size:10.5px}
+.cb.flush{overflow-x:auto}
+@media (max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.g4{grid-template-columns:minmax(0,1fr)}.g4>.stat{border-inline-start:0;border-top:1px solid var(--line)}.g4>.stat:first-child{border-top:0}}

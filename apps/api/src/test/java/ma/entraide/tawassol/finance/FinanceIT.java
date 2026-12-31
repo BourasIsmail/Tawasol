@@ -34,7 +34,6 @@ class FinanceIT extends IntegrationTestBase {
         send(HttpMethod.GET, "/api/v1/me/bulletins", ta, null).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].id").value(pubId));
         send(HttpMethod.GET, "/api/v1/me/bulletins/" + draftId, ta, null).andExpect(status().isNotFound());
         send(HttpMethod.GET, "/api/v1/me/bulletins/" + otherId, ta, null).andExpect(status().isNotFound());
-        send(HttpMethod.GET, "/api/v1/me/bulletins/" + pubId + "/pdf", tb, null).andExpect(status().isNotFound());
     }
 
     @Test void detailAvecRubriquesEtConsultationJournalisee() throws Exception {
@@ -42,12 +41,24 @@ class FinanceIT extends IntegrationTestBase {
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM journal_audit WHERE action = 'SALAIRE_READ' AND entite_id = ?", Integer.class, pubId));
     }
 
-    @Test void pdfDuReleve() throws Exception {
-        byte[] pdf = send(HttpMethod.GET, "/api/v1/me/bulletins/" + pubId + "/pdf", ta, null).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
-        assertTrue(pdf.length > 2000, "taille " + pdf.length);
-        assertEquals("%PDF", new String(pdf, 0, 4, java.nio.charset.StandardCharsets.US_ASCII));
-        java.nio.file.Files.write(java.nio.file.Path.of("target/releve-test.pdf"), pdf);
-        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM journal_audit WHERE action = 'SALAIRE_PDF'", Integer.class));
+    @Test void plusAucunPdf_accesDirectBloque() throws Exception {
+        send(HttpMethod.GET, "/api/v1/me/bulletins/" + pubId + "/pdf", ta, null).andExpect(status().isNotFound());
+        send(HttpMethod.GET, "/api/v1/me/bulletins/" + pubId + "/pdf", tb, null).andExpect(status().isNotFound());
+    }
+
+    @Test void douzeDerniersMois_dunPlusRecentAuPlusAncien_avecRappel() throws Exception {
+        String pa = jdbc.queryForObject("SELECT personnel_id FROM utilisateur WHERE login = 'fa'", String.class);
+        jdbc.update("DELETE FROM salaire_ligne WHERE salaire_id IN (SELECT id FROM salaire WHERE personnel_id = ?)", pa);
+        jdbc.update("DELETE FROM salaire WHERE personnel_id = ?", pa);
+        for (int i = 0; i < 14; i++) {
+            int mois = 1 + i % 12, annee = i < 12 ? 2025 : 2026;
+            jdbc.update("INSERT INTO salaire (id, personnel_id, annee, mois, salaire_net, alloc_familiale, retenue_mutuelle, rappel, statut) VALUES (?,?,?,?,?,300,120.50,?, 'publie')",
+                    UUID.randomUUID().toString(), pa, annee, mois, 8000 + i, i == 13 ? 250 : 0);
+        }
+        send(HttpMethod.GET, "/api/v1/me/bulletins", ta, null).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(12))
+                .andExpect(jsonPath("$[0].annee").value(2026)).andExpect(jsonPath("$[0].mois").value(2)).andExpect(jsonPath("$[0].rappel").value(250.0))
+                .andExpect(jsonPath("$[0].allocFamiliale").value(300.0)).andExpect(jsonPath("$[0].retenueMutuelle").value(120.5))
+                .andExpect(jsonPath("$[11].annee").value(2025)).andExpect(jsonPath("$[11].mois").value(3));
     }
 
     @Test void creditsPublies_etPlusDePrimes() throws Exception {

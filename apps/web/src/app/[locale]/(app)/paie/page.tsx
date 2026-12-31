@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/client';
 import { fmtMoney, fmtMonth } from '@/lib/format';
-import { Icon } from '@/components/Icon';
 import { Card, Empty, ErrorBox, Loading, MASK, Page, Reveal } from '@/components/ui';
 
 type Tab = 'payslips' | 'credits';
@@ -32,14 +31,14 @@ export default function Paie() {
           <div className="scroll">
             {tab === 'payslips' ? (
               <table className="tbl">
-                <thead><tr><th>{t('col.month')}</th><th className="num">{t('col.family')}</th><th className="num">{t('col.mutual')}</th><th className="num">{t('col.net')}</th><th /></tr></thead>
+                <thead><tr><th>{t('col.month')}</th><th className="num">{t('col.net')}</th><th className="num">{t('col.family')}</th><th className="num">{t('col.mutual')}</th><th className="num">{t('col.rappel')}</th></tr></thead>
                 <tbody>{q.data.map((r) => (
                   <tr key={r.id}>
                     <td><b>{month(r)}</b></td>
+                    <td className="num"><b>{money(r.salaireNet)}</b></td>
                     <td className="num">{money(r.allocFamiliale)}</td>
                     <td className="num">{money(r.retenueMutuelle)}</td>
-                    <td className="num"><b>{money(r.salaireNet)}</b></td>
-                    <td className="num"><a className="btn sm" href={`/web/bff/me/bulletins/${r.id}/pdf`} target="_blank" rel="noopener"><Icon name="down" />{t('pay.pdf')}</a></td>
+                    <td className="num">{money(r.rappel ?? 0)}</td>
                   </tr>
                 ))}</tbody>
               </table>

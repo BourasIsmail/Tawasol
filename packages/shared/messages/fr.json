@@ -67,7 +67,7 @@
     "balance": "Solde de congés",
     "balanceHint": "Année {year}",
     "pending": "Demandes en cours",
-    "lastPayslip": "Dernier bulletin",
+    "lastPayslip": "Éléments de salaire",
     "lastNote": "Dernière note",
     "verifyTitle": "Vérifiez votre fiche",
     "verifyText": "La RH demande à chaque agent de confirmer ses données. Cela prend 2 minutes.",
@@ -78,9 +78,9 @@
     "announcements": "Annonces",
     "noteYear": "Note {year}",
     "balanceHint2": "Année {year} · droit à valider",
-    "lastPayslipHint": "Disponible en PDF",
+    "lastPayslipHint": "Dernier mois disponible",
     "pendingHint": "{n} chez la RH",
-    "seeAll": "Mes bulletins",
+    "seeAll": "Éléments de salaire",
     "balanceVerify": "solde en cours de vérification par la RH"
   },
   "fiche": {
@@ -200,7 +200,7 @@
   },
   "pay": {
     "title": "Paie et crédits",
-    "payslips": "Bulletins",
+    "payslips": "Éléments de salaire",
     "bonuses": "Primes",
     "credits": "Crédits",
     "missions": "Missions",
@@ -208,7 +208,7 @@
     "family": "Alloc. familiales",
     "mutual": "Retenue mutuelle",
     "arrears": "Rappel",
-    "pdf": "PDF",
+    "rappel": "Rappel",
     "gross": "Brut",
     "tax": "IR",
     "bank": "Organisme",
@@ -216,8 +216,8 @@
     "remaining": "Restant dû",
     "monthsLeft": "Mois restants",
     "empty": "Aucune donnée publiée.",
-    "disclaimer": "Restitution informative des données de paie. Elle ne remplace pas le système de paie de l'État.",
-    "private": "Montants masqués par défaut : visibles uniquement par vous."
+    "disclaimer": "Consultation à l'écran des éléments de salaire, à titre d'information. Ce n'est pas un bulletin de paie officiel.",
+    "private": "Montants masqués par défaut : visibles uniquement par vous. Les 12 derniers mois disponibles."
   },
   "note": {
     "title": "Note annuelle",
@@ -972,7 +972,7 @@
     "p1t": "Dossier et demandes",
     "p1d": "Fiche, congés, attestations et suivi de chaque demande.",
     "p2t": "Déplacements et paie",
-    "p2d": "Ordres de mission, indemnités, bulletins et crédits.",
+    "p2d": "Ordres de mission, indemnités, éléments de salaire et crédits.",
     "p3t": "Validation transparente",
     "p3d": "Chaque demande suit la chaîne hiérarchique, étape par étape.",
     "foot": "Royaume du Maroc - Entraide Nationale"
@@ -1221,14 +1221,15 @@
     "route": "Trajet",
     "amount": "Montant",
     "month": "Mois",
-    "net": "Net à payer",
+    "net": "Salaire net",
     "bank": "Banque",
     "monthly": "Mensualité",
     "monthsLeft": "Mois restants",
     "remaining": "Reste dû",
+    "rappel": "Rappel",
     "family": "Alloc. familiales",
     "mutual": "Retenue mutuelle",
-    "download": "Bulletin",
+    "download": "Éléments de salaire",
     "account": "Compte",
     "role": "Rôle",
     "agent": "Agent"

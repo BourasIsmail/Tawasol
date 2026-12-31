@@ -48,6 +48,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of(403, "ACCESS_DENIED", "Accès refusé"));
     }
 
+    /** Route inexistante (par exemple un ancien lien de fichier retiré) : 404 propre, pas une erreur interne. */
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    ResponseEntity<ApiError> introuvable(org.springframework.web.servlet.resource.NoResourceFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of(404, "NOT_FOUND", "Introuvable"));
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> other(Exception e) {
         log.error("Erreur non prévue", e);
