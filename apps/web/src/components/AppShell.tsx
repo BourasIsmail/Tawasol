@@ -33,7 +33,7 @@ const ADMIN: Item[] = [
   { id: 'audit', icon: 'shield', href: '/admin/audit', sec: 'secDir' },
 ];
 
-interface Me { userId: string; role: string; personnel?: { prenomFr: string; nomFr: string; prenomAr: string; nomAr: string; matricule?: string; gradeFr?: string; gradeAr?: string; structureFr?: string; structureAr?: string; echelle?: number; actif?: boolean } }
+interface Me { userId: string; role: string; personnel?: { prenomFr: string; nomFr: string; prenomAr: string; nomAr: string; matricule?: string; som?: string; gradeFr?: string; gradeAr?: string; structureFr?: string; structureAr?: string; echelle?: number; actif?: boolean } }
 
 export function useMe() {
   return useQuery({ queryKey: ['me'], queryFn: () => api<Me>('me') });

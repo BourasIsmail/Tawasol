@@ -70,4 +70,14 @@ class NotesImportIT extends IntegrationTestBase {
             post("/api/v1/admin/notes/import", bearer("nic"), out.toByteArray()).andExpect(status().isUnprocessableEntity());
         }
     }
+
+    @Test void somDifferent_ligneRefusee() throws Exception {
+        String s1 = data.structure(data.delegation("NI3"), null, "NIS3");
+        String pA = data.personnel(s1, "Nid"), pB = data.personnel(s1, "Nie"), pAdm = data.personnel(s1, "Nif");
+        data.user("nif", "admin", pAdm, false);
+        jdbc.update("UPDATE personnel SET som = '1' WHERE id = ?", pA); jdbc.update("UPDATE personnel SET som = '99' WHERE id = ?", pB);
+        String mA = jdbc.queryForObject("SELECT matricule FROM personnel WHERE id = ?", String.class, pA), mB = jdbc.queryForObject("SELECT matricule FROM personnel WHERE id = ?", String.class, pB);
+        byte[] f = modele(new Object[] {null, 1, mA, 1, "A", "G", "L", 15}, new Object[] {null, 2, mB, 2, "B", "G", "L", 16});
+        post("/api/v1/admin/notes/import/controle", bearer("nif"), f).andExpect(jsonPath("$.rapport.valides").value(1)).andExpect(jsonPath("$.rapport.anomalies[?(@.code=='SOM_MISMATCH')]").exists());
+    }
 }

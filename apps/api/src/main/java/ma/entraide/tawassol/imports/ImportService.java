@@ -103,8 +103,8 @@ public class ImportService {
             if (c.obligatoire() && (col.get(c.key()) == null || !f.colonnes().contains(col.get(c.key())))) an.add(new Anomalie(0, c.key(), "MAPPING_INCOMPLET", "Colonne non associée au champ obligatoire : " + c.label(), "ERREUR"));
         }
         if (an.stream().anyMatch(a -> a.niveau().equals("ERREUR"))) return new Valide(new Resultat(rapport(f.lignes().size(), 0, an), List.of()), List.of(), false, d);
-        Map<String, String> matricules = new HashMap<>();
-        jdbc.query("SELECT matricule, id FROM personnel WHERE est_actif = 1", rs -> { matricules.put(rs.getString(1).toUpperCase(), rs.getString(2)); });
+        Map<String, String> matricules = new HashMap<>(), soms = new HashMap<>();
+        jdbc.query("SELECT matricule, id, som FROM personnel WHERE est_actif = 1", rs -> { matricules.put(rs.getString(1).toUpperCase(), rs.getString(2)); if (rs.getString(3) != null) soms.put(rs.getString(2), rs.getString(3)); });
         Map<String, String> structures = new HashMap<>(), grades = new HashMap<>();
         if (d.type().equals("personnel")) {
             jdbc.query("SELECT code, id FROM structure WHERE est_active = 1", rs -> { structures.put(rs.getString(1), rs.getString(2)); });
@@ -155,6 +155,7 @@ public class ImportService {
                     continue;
                 }
                 v.put("pid", pid);
+                if (d.rh() && somDifferent(soms.get(pid), raw.get("SOM"))) { an.add(new Anomalie(n, "som", "SOM_MISMATCH", "Le numéro de somme du fichier (" + raw.get("SOM").trim() + ") ne correspond pas à celui de l'agent " + v.get("matricule") + " : ligne non importée", "ERREUR")); continue; }
             }
             String cle = switch (d.type()) { case "credit" -> v.get("matricule") + "|" + v.getOrDefault("num_dossier", ""); case "prime" -> n + ""; default -> String.valueOf(v.get("matricule")); };
             if (!vus.add(cle)) { an.add(new Anomalie(n, "matricule", "DUPLICATE_IN_FILE", "Ligne en double dans le fichier", "ERREUR")); continue; }
@@ -317,9 +318,10 @@ public class ImportService {
         String cSit = RhFormat.col(f, "situationstatutaire"), cPos = RhFormat.col(f, "position"), cGrade = RhFormat.col(f, "grade"), cEchelle = RhFormat.col(f, "echelle"), cEchelon = RhFormat.col(f, "echelon"),
                 cDEchelon = RhFormat.col(f, "dateeffetechelon"), cCin = RhFormat.col(f, "cin"), cNais = RhFormat.col(f, "datedenaissance"), cSexe = RhFormat.col(f, "sexe"), cFam = RhFormat.col(f, "situationfamiliale", "situationfamilial"),
                 cRec = RhFormat.col(f, "daterecrutement");
-        Map<String, String> ids = new HashMap<>();
+        String cSom = RhFormat.col(f, "som");
+        Map<String, String> ids = new HashMap<>(), somsActuels = new HashMap<>();
         Set<String> sortis = new HashSet<>(), admins = new HashSet<>();
-        jdbc.query("SELECT id, UPPER(matricule), situation_service FROM personnel", rs -> { ids.put(rs.getString(2), rs.getString(1)); if ("sortie_de_service".equals(rs.getString(3))) sortis.add(rs.getString(1)); });
+        jdbc.query("SELECT id, UPPER(matricule), situation_service, som FROM personnel", rs -> { ids.put(rs.getString(2), rs.getString(1)); if (rs.getString(4) != null) somsActuels.put(rs.getString(1), rs.getString(4)); if ("sortie_de_service".equals(rs.getString(3))) sortis.add(rs.getString(1)); });
         jdbc.query("SELECT personnel_id FROM utilisateur WHERE role = 'admin' AND est_actif = 1 AND personnel_id IS NOT NULL", rs -> { admins.add(rs.getString(1)); });
         Map<String, String> grades = new HashMap<>();
         jdbc.query("SELECT libelle_fr, id FROM grade", rs -> { grades.put(ImportSpec.normalise(rs.getString(1)), rs.getString(2)); });
@@ -343,6 +345,11 @@ public class ImportService {
             Map<String, Object> v = new LinkedHashMap<>();
             v.put("pid", pid);
             v.put("sorti", sorti);
+            String som = cSom == null ? "" : raw.getOrDefault(cSom, "").trim();
+            if (!som.isEmpty()) {
+                if (!som.matches("\\d{1,15}")) an.add(new Anomalie(n, "som", "INVALID_VALUE", "Numéro de somme invalide ignoré : « " + som + " »", "AVERTISSEMENT"));
+                else { v.put("som", som); if (somDifferent(somsActuels.get(pid), som)) an.add(new Anomalie(n, "som", "SOM_CHANGED", "Numéro de somme modifié pour " + mat + " (ancien : " + somsActuels.get(pid) + ", nouveau : " + som + ")", "AVERTISSEMENT")); }
+            }
             if (sorti && admins.contains(pid)) { an.add(new Anomalie(n, "matricule", "ADMIN_PROTEGE", "Administrateur marqué « sortie de service » dans le fichier : son accès n'est pas bloqué (" + mat + ")", "AVERTISSEMENT")); v.put("sorti", false); v.put("garderAcces", true); }
             if (cPos != null && !sorti) { String pos = POSITIONS.get(ImportSpec.normalise(raw.getOrDefault(cPos, ""))); v.put("position", pos == null && !raw.getOrDefault(cPos, "").isBlank() ? "autre" : pos); }
             if (cGrade != null && !raw.getOrDefault(cGrade, "").isBlank()) {
@@ -372,6 +379,13 @@ public class ImportService {
         return new Anomalie(0, "matricule", "UNKNOWN_IGNORED", matricules.size() + " " + texte + " (exemples : " + echantillon + (matricules.size() > 10 ? ", …" : "") + ")", "AVERTISSEMENT");
     }
 
+    /** Vrai si les deux SOM sont renseignés et différents (un SOM absent d'un côté ne bloque rien). */
+    public static boolean somDifferent(String connu, String fichier) {
+        if (connu == null || fichier == null || fichier.isBlank()) return false;
+        String a = connu.trim().replaceFirst("^0+(?=.)", ""), b = fichier.trim().replaceFirst("\\.0+$", "").replaceFirst("^0+(?=.)", "");
+        return !a.equals(b);
+    }
+
     private interface Conv { Object ap(String s); }
 
     private static void champ(Map<String, Object> v, List<Anomalie> an, int ligne, String cle, String brut, Conv c) {
@@ -394,7 +408,7 @@ public class ImportService {
         List<String> set = new ArrayList<>();
         List<Object> args = new ArrayList<>();
         for (String[] k : new String[][] {{"gradeId", "grade_id"}, {"echelle", "echelle"}, {"echelon", "echelon"}, {"date_echelon", "date_echelon"}, {"date_naissance", "date_naissance"},
-                {"date_recrutement", "date_recrutement"}, {"cin", "cin"}, {"sexe", "sexe"}, {"situation_familiale", "situation_familiale"}, {"position", "position_administrative"}}) {
+                {"date_recrutement", "date_recrutement"}, {"cin", "cin"}, {"sexe", "sexe"}, {"situation_familiale", "situation_familiale"}, {"position", "position_administrative"}, {"som", "som"}}) {
             if (v.get(k[0]) != null) { set.add(k[1] + " = ?"); args.add(v.get(k[0])); }
         }
         boolean sorti = Boolean.TRUE.equals(v.get("sorti"));

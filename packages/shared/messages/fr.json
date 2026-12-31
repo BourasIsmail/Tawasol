@@ -85,6 +85,7 @@
   },
   "fiche": {
     "title": "Ma fiche",
+    "som": "N° de somme",
     "intro": "Vérifiez vos informations. Vous ne pouvez pas les modifier vous-même.",
     "matricule": "Matricule",
     "nameFr": "Nom (FR)",

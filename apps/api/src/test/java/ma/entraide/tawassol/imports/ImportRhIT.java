@@ -122,4 +122,21 @@ class ImportRhIT extends IntegrationTestBase {
         post("/api/v1/admin/imports/controle", "salaire", xlsx(new Object[] {"a", "b"}, new Object[] {1, 2}), "x.xlsx").andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("FORMAT_RH_INCONNU"));
         post("/api/v1/admin/imports/controle", "personnel", xlsx(new Object[] {"a", "b"}, new Object[] {1, 2}), "x.xlsx").andExpect(status().isOk()).andExpect(jsonPath("$.rapport.erreurs").value(1));
     }
+
+    @Test void som_renseigneParLePersonnel_puisControleCroiseSurPaieEtNotes() throws Exception {
+        String[] h = {"SOM", "Nom", "Prénom", "Grade", "Matricule", "Position"};
+        byte[] pers = xlsx(h, new Object[] {1162726, "N", "P", "INCONNU", mA, "Activite"}, new Object[] {5, "N", "P", "INCONNU", mB, "Activite"}, new Object[] {"12x", "N", "P", "INCONNU", mRh, "Activite"});
+        post("/api/v1/admin/imports/controle", "personnel", pers, "Personnel.xlsx").andExpect(jsonPath("$.rapport.anomalies[?(@.code=='INVALID_VALUE')]").exists());
+        importer("personnel", pers, "Personnel.xlsx");
+        assertEquals("1162726", jdbc.queryForObject("SELECT som FROM personnel WHERE id = ?", String.class, pA));
+        assertNull(jdbc.queryForObject("SELECT som FROM personnel WHERE id = ?", String.class, pRh));
+        // paie : un SOM différent de celui de la fiche bloque la ligne ; un SOM identique ou une fiche sans SOM passe
+        byte[] paie = xlsx(new Object[] {"ANNEE", "MOIS", "MAT", "SOM", "00Net"}, new Object[] {2026, 12, mA, 1162726, 1000}, new Object[] {2026, 12, mB, 999, 1000}, new Object[] {2026, 12, mRh, 42, 1000});
+        post("/api/v1/admin/imports/controle", "salaire", paie, "paie.xlsx").andExpect(jsonPath("$.rapport.valides").value(2)).andExpect(jsonPath("$.rapport.anomalies[?(@.code=='SOM_MISMATCH')].niveau").value("ERREUR"));
+        // changement de SOM par le fichier Personnel : signalé
+        byte[] pers2 = xlsx(h, new Object[] {1162727, "N", "P", "INCONNU", mA, "Activite"});
+        post("/api/v1/admin/imports/controle", "personnel", pers2, "Personnel2.xlsx").andExpect(jsonPath("$.rapport.anomalies[?(@.code=='SOM_CHANGED')]").exists());
+        // fiche de l'agent : le SOM est affiché
+        send(HttpMethod.GET, "/api/v1/me", tA, null).andExpect(status().isOk());
+    }
 }

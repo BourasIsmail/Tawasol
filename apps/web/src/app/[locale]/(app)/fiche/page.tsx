@@ -9,7 +9,7 @@ import { Icon } from '@/components/Icon';
 import { Card, ErrorBox, Loading, Page } from '@/components/ui';
 import { useMe } from '@/components/AppShell';
 
-interface Fiche { matricule: string; nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; gradeFr?: string; gradeAr?: string; structureFr: string; structureAr: string; echelon?: string; echelle?: number; dateEchelon?: string; dateEchelle?: string; dateRecrutement: string; email?: string }
+interface Fiche { matricule: string; som?: string; nomFr: string; prenomFr: string; nomAr: string; prenomAr: string; gradeFr?: string; gradeAr?: string; structureFr: string; structureAr: string; echelon?: string; echelle?: number; dateEchelon?: string; dateEchelle?: string; dateRecrutement: string; email?: string }
 
 export default function FichePage() {
   const t = useTranslations();
@@ -21,7 +21,7 @@ export default function FichePage() {
   const f = me.data?.personnel as unknown as Fiche;
   const ar = locale === 'ar';
   const rows: [string, string][] = [
-    [t('fiche.matricule'), f.matricule], [t('fiche.nameFr'), `${f.nomFr} ${f.prenomFr}`], [t('fiche.nameAr'), `${f.nomAr} ${f.prenomAr}`],
+    [t('fiche.matricule'), f.matricule], [t('fiche.som'), f.som ?? '—'], [t('fiche.nameFr'), `${f.nomFr} ${f.prenomFr}`], [t('fiche.nameAr'), `${f.nomAr} ${f.prenomAr}`],
     [t('fiche.grade'), (ar ? f.gradeAr : f.gradeFr) ?? '—'], [t('fiche.scale'), f.echelle != null ? String(f.echelle) : '—'], [t('fiche.step'), f.echelon ?? '—'], [t('fiche.scaleDate'), fmtDate(locale, f.dateEchelle)], [t('fiche.stepDate'), fmtDate(locale, f.dateEchelon)],
     [t('fiche.hired'), f.dateRecrutement ? fmtDate(locale, f.dateRecrutement) : t('fiche.notProvided')], [t('fiche.structure'), ar ? f.structureAr : f.structureFr], [t('fiche.email'), f.email ?? '—'],
   ];

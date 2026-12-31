@@ -76,6 +76,7 @@ export default function Dashboard() {
           <Card title={t('dos.title')} flush>
             <dl className="kvl">
               <div><dt>{t('dos.matricule')}</dt><dd className="mono">{p?.matricule ?? '—'}</dd></div>
+              <div><dt>{t('fiche.som')}</dt><dd className="mono">{p?.som ?? '—'}</dd></div>
               <div><dt>{t('dos.grade')}</dt><dd>{(ar ? p?.gradeAr : p?.gradeFr) ?? '—'}{p?.echelle != null ? ` · ${p.echelle}` : ''}</dd></div>
               <div><dt>{t('dos.service')}</dt><dd>{(ar ? p?.structureAr : p?.structureFr) ?? '—'}</dd></div>
               <div><dt>{t('dos.status')}</dt><dd><span className={`pill ${p?.actif === false ? '' : 'ok'}`}>{p?.actif === false ? t('dos.inactive') : t('dos.active')}</span></dd></div>

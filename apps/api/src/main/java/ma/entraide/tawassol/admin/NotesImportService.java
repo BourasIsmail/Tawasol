@@ -74,7 +74,7 @@ public class NotesImportService {
         List<Anomalie> an = new ArrayList<>();
         try (Workbook wb = WorkbookFactory.create(new ByteArrayInputStream(contenu))) {
             Sheet sh = wb.getSheetAt(0);
-            int enTete = -1, cMat = 2, cNote = 7;
+            int enTete = -1, cMat = 2, cNote = 7, cSom = 3;
             Integer annee = anneeDemandee;
             for (int i = 0; i <= Math.min(sh.getLastRowNum(), 30) && enTete < 0; i++) {
                 Row r = sh.getRow(i);
@@ -84,12 +84,13 @@ public class NotesImportService {
                     if (annee == null && t.contains("التنقيط") && t.length() > 20) { Matcher m = ANNEE.matcher(t); if (m.find()) annee = Integer.valueOf(m.group(1)); }
                     if (t.startsWith("نقطة")) { enTete = i; cNote = c; if (annee == null) { Matcher m = ANNEE.matcher(t); if (m.find()) annee = Integer.valueOf(m.group(1)); } }
                     if (t.contains("الترتيب")) cMat = c;
+                    if (t.contains("التأجير")) cSom = c;
                 }
             }
             if (enTete < 0) { an.add(new Anomalie(0, "note", "FORMAT_NOTES_INCONNU", "Colonne « نقطة … » introuvable : ce n'est pas le tableau de notation", "ERREUR")); return new Lu(annee, List.of(), an, 0, 0); }
             if (annee == null) { an.add(new Anomalie(0, "annee", "PERIOD_REQUIRED", "Année introuvable dans le fichier : indiquez-la", "ERREUR")); return new Lu(null, List.of(), an, 0, 0); }
-            Map<String, String> ids = new HashMap<>();
-            jdbc.query("SELECT UPPER(matricule), id FROM personnel", rs -> { ids.put(rs.getString(1), rs.getString(2)); });
+            Map<String, String> ids = new HashMap<>(), soms = new HashMap<>();
+            jdbc.query("SELECT UPPER(matricule), id, som FROM personnel", rs -> { ids.put(rs.getString(1), rs.getString(2)); if (rs.getString(3) != null) soms.put(rs.getString(2), rs.getString(3)); });
             Set<String> existantes = new HashSet<>(), vus = new HashSet<>();
             Integer a = annee;
             jdbc.query("SELECT personnel_id FROM note_annuelle WHERE annee = ?", rs -> { existantes.add(rs.getString(1)); }, a);
@@ -111,6 +112,7 @@ public class NotesImportService {
                 } catch (NumberFormatException e) { an.add(new Anomalie(n, "note", "INVALID_VALUE", "Note invalide (0 à 20) pour " + mat + " : « " + texte(r.getCell(cNote)) + " »", "ERREUR")); continue; }
                 String pid = ids.get(mat);
                 if (pid == null) { inconnus.add(mat); continue; }
+                if (ma.entraide.tawassol.imports.ImportService.somDifferent(soms.get(pid), texte(r.getCell(cSom)))) { an.add(new Anomalie(n, "som", "SOM_MISMATCH", "Le numéro de somme du fichier (" + texte(r.getCell(cSom)) + ") ne correspond pas à celui de l'agent " + mat + " : ligne non importée", "ERREUR")); continue; }
                 if (existantes.contains(pid)) remplacees++;
                 notes.add(new Note(n, mat, note, pid));
             }
