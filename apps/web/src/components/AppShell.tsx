@@ -77,7 +77,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const label = (it: Item) => t(`nv.${it.id}`);
   const mobile = items.filter((i) => i.m).slice(0, 4);
-  const chip = space === 'admin' ? t('nv.role_admin') : t('nv.role_agent');
   const current = items.find(isOn);
   const blocked = me.data && path.startsWith('/admin') && !isAdmin;
   const canShow = !!me.data?.personnel || (isAdmin && path.startsWith('/admin'));
@@ -112,11 +111,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="s"><Icon name="search" /><span>{t('nv.search')}</span><kbd>Ctrl K</kbd></div>
           <span className="grow" />
           <div className="u">
-            <span className="per">{t('nv.period', { year: new Date().getFullYear() })}</span>
-            <span className="vs" aria-hidden="true" />
             <Link href={`/${locale}/notifications`} className="bell" aria-label={t('nav.notifications')}><Icon name="bell" />{count > 0 && <b className="badge">{count}</b>}</Link>
             <div className="av" aria-hidden="true">{initials}</div>
-            <span className="who"><b className="uname">{name}</b><small>{chip}</small></span>
+            <span className="who"><b className="uname">{name}</b></span>
             <Link className="lang" href={`/${locale === 'fr' ? 'ar' : 'fr'}${path}`} hrefLang={locale === 'fr' ? 'ar' : 'fr'}>{locale === 'fr' ? 'العربية' : 'Français'}</Link>
           </div>
         </div>
