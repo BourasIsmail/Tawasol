@@ -14,10 +14,10 @@ export function Card({ title, action, children, flush }: { title?: ReactNode; ac
   );
 }
 
-export function Page({ title, sub, actions, children }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+export function Page({ title, sub, actions, children, plain }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; children: ReactNode; plain?: boolean }) {
   return (
     <>
-      <div className="ph">
+      <div className={plain ? 'ph plain' : 'ph'}>
         <div><h2>{title}</h2>{sub && <p className="sub">{sub}</p>}</div>
         {actions && <div className="acts">{actions}</div>}
       </div>

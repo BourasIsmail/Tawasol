@@ -117,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link className="lang" href={`/${locale === 'fr' ? 'ar' : 'fr'}${path}`} hrefLang={locale === 'fr' ? 'ar' : 'fr'}>{locale === 'fr' ? 'العربية' : 'Français'}</Link>
           </div>
         </div>
-        <main className="main">
+        <main className="main" data-page={current?.id}>
           {me.isLoading && <Loading />}
           {me.data && !me.data.personnel && !isAdmin && <p className="ban">{t('nav.noAgent')}</p>}
           {blocked && <p className="ban bad" role="alert">{t('errors.ACCESS_DENIED')}</p>}

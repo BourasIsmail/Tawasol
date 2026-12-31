@@ -38,7 +38,7 @@ export default function Dashboard() {
   const pris = cg.data?.elements.filter((c) => c.statut?.code === 'finalized' && c.dateDebut?.startsWith(String(annee))).length;
   const empty = (txt: string) => <div className="empty" style={{ padding: 18 }}><b>{txt}</b></div>;
   return (
-    <Page title={t('dash.hello', { name })} sub={fmtLongDate(locale)}>
+    <Page plain title={t('dash.hello', { name })} sub={fmtLongDate(locale)}>
       {!d.ficheConfirmeeLe && (
         <div className="ban warn"><Icon name="alert" /><div><b>{t('dash.verifyTitle')}</b><small>{t('dash.verifyText')}</small></div><Link className="btn pri" href={`/${locale}/fiche`}>{t('dash.verify')}</Link></div>
       )}

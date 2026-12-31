@@ -337,3 +337,49 @@ body{background:#F5F7FB}.main{background:#F5F7FB;padding:22px 28px;gap:18px}
 .bulk{border-radius:12px}
 .login-main{background:linear-gradient(135deg,#EEF2FF,#F5F7FB)}
 @media (max-width:800px){.main{padding:14px 14px 84px}.g4{grid-template-columns:minmax(0,1fr)}.g4>.stat{border-top:0}.bt{background:#fff}}
+
+/* ===== Toutes les pages sauf l'accueil : bandeau de titre en dégradé, une teinte par rubrique ===== */
+.main{--hero:linear-gradient(120deg,#2740B8,#4F46E5)}
+.main[data-page=fiche]{--hero:linear-gradient(120deg,#0369A1,#06B6D4)}
+.main[data-page=conges]{--hero:linear-gradient(120deg,#0FA58B,#17C3A2)}
+.main[data-page=deplacements]{--hero:linear-gradient(120deg,#1D4ED8,#3B82F6)}
+.main[data-page=paie]{--hero:linear-gradient(120deg,#F9731B,#F8504B)}
+.main[data-page=note]{--hero:linear-gradient(120deg,#5B5BE8,#8B5CF6)}
+.main[data-page=documents]{--hero:linear-gradient(120deg,#DB2777,#F472B6)}
+.main[data-page=notifications]{--hero:linear-gradient(120deg,#D97706,#F59E0B)}
+.main[data-page=accounts]{--hero:linear-gradient(120deg,#3730A3,#6366F1)}
+.main[data-page=imports]{--hero:linear-gradient(120deg,#0F766E,#14B8A6)}
+.main[data-page=lots]{--hero:linear-gradient(120deg,#1D4ED8,#6366F1)}
+.main[data-page=adminNotes]{--hero:linear-gradient(120deg,#6D28D9,#A855F7)}
+.main[data-page=hrPub]{--hero:linear-gradient(120deg,#BE185D,#F43F5E)}
+.main[data-page=purge]{--hero:linear-gradient(120deg,#B91C1C,#F97316)}
+.main[data-page=audit]{--hero:linear-gradient(120deg,#334155,#64748B)}
+.ph:not(.plain){position:relative;overflow:hidden;background:var(--hero);color:#fff;border-radius:14px;padding:22px 26px;box-shadow:0 8px 20px rgba(15,23,42,.14);align-items:center}
+.ph:not(.plain)::before,.ph:not(.plain)::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.ph:not(.plain)::before{width:260px;height:260px;inset-inline-end:-70px;top:-120px}.ph:not(.plain)::after{width:170px;height:170px;inset-inline-end:150px;bottom:-110px;background:rgba(255,255,255,.08)}
+.ph:not(.plain)>*{position:relative;z-index:1}
+.ph:not(.plain) h2{color:#fff;font-size:21px;font-weight:700}.ph:not(.plain) .sub{color:rgba(255,255,255,.9);font-size:12.5px}
+.ph:not(.plain) .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff;backdrop-filter:blur(2px)}
+.ph:not(.plain) .btn:hover{background:rgba(255,255,255,.3)}
+.ph:not(.plain) .btn.pri{background:#fff;color:#1E293B;border-color:#fff}
+/* onglets et sélecteurs en pastilles dégradées */
+.tabs{border-bottom:0;gap:8px;padding:0}
+.tabs button,.tabs a{border:1px solid #E6EAF2;border-radius:999px;background:#fff;padding:7px 16px;min-height:0;color:#475569;font-weight:600}
+.tabs button[aria-pressed="true"],.tabs a[aria-pressed="true"],.tabs [aria-selected="true"]{background:var(--hero);color:#fff;border-color:transparent;box-shadow:0 4px 10px rgba(15,23,42,.15)}
+.seg a[aria-current=true]{background:var(--hero);color:#fff}
+.chip[aria-pressed="true"]{background:var(--hero);color:#fff;border-color:transparent}
+/* tableaux, étapes, formulaires */
+.tbl thead th{background:linear-gradient(180deg,#F8FAFF,#EEF2FF);color:#475569}
+.steps li.on{background:var(--hero);color:#fff;border-color:transparent}.steps li.done{background:#E6F7F3;color:#0F766E}
+.meter i{background:var(--hero)}
+.btn.pri{background:var(--hero)}
+.main[data-page] .btn.pri:hover{filter:brightness(.93);background:var(--hero)}
+.ban.ok{background:linear-gradient(90deg,#E6F7F3,#F2FBF9);border-color:#BDEBE0}.ban.warn{background:linear-gradient(90deg,#FFF3DC,#FFF9EC);border-color:#F6DDA5}
+.bulk{background:linear-gradient(90deg,#1E293B,#312E81)}
+/* écrans publics (connexion, mot de passe) */
+.login-main{background:linear-gradient(135deg,#2740B8 0%,#6366F1 55%,#EC4899 130%)}
+.login{box-shadow:0 20px 50px rgba(15,23,42,.25);border:0}
+.login button:not(.linkbtn){background:linear-gradient(120deg,#2740B8,#4F46E5);color:#fff;border:0;border-radius:10px}
+@media (max-width:800px){.ph:not(.plain){padding:18px 18px}.ph:not(.plain)::before{width:180px;height:180px}}
+.steps{gap:10px;margin:2px 0 0;padding:0}.steps li{background:#fff;border:1px solid #E6EAF2;color:#64748B;font-weight:600}
+.main>.steps{margin:16px 0 14px}.main>.ph:not(.plain){margin-bottom:4px}
